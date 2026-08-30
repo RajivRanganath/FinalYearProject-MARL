@@ -16,6 +16,8 @@ An actual weight-updating continuation was also tested strictly, but a later art
 
 Two source repairs landed after every run and every evaluation above had already been produced, so the committed source does not bit-exactly regenerate the committed numbers. The larger one makes SAMPLE feasibility charge the unavoidable same-step sleep and proxy-monitor energy, which the previous rule ignored. Measured under the policy that saturates the battery floor, it moves mean episode reward by less than 0.2 units with a worst single seed of 4.2, against a headline Extended-versus-Improved effect of 27.67 with a bootstrap interval of `[23.27, 32.31]`, so no reported comparison changes sign or loses significance. The results are disclosed rather than invalidated; see [the drift record](results/environment_drift.json), its [measured impact](results/environment_drift_impact.json), and [LIMITATIONS.md](LIMITATIONS.md).
 
+To test the corrected current environment/evaluator without rewriting history, a new protocol locked fresh selection seeds `61001`--`61020`, final seeds `62001`--`62030`, the promotion rule, the three frozen Extended ONNX replicas, and the complete listed analysis fingerprint set before evaluation. Unanimous voting passed selection; on the one-time final split it improved reward over the replica mean by 3.70 (95% CI [2.10, 5.30], Holm p=4.31e-4), with small recall, energy, and redundancy improvements. The causal threshold still had 4.95 higher reward (95% CI [1.46, 8.44]), used 0.75 less energy, and produced 4.27 fewer redundant samples; recall and coverage differences were unresolved, while the ensemble had 0.32 lower AoI. This is current-code replication of **historical frozen weights**, not current-code retraining or hardware validation. See [the preregistration](results/current_confirmation/PREREGISTRATION.json) and [final report](results/current_confirmation/final/REPORT.md).
+
 The complete measured result, confidence intervals, paired tests, ablations, limitations, and negative-result interpretation are in [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md).
 
 ## Scientific design
@@ -65,6 +67,7 @@ training/policy_runtime.py   stateful GRU checkpoint and ONNX inference
 deployment/evaluate_all.py   paired 30-seed, ten-policy benchmark
 deployment/evaluate_training_v2.py split-locked selection/final evaluator
 deployment/evaluate_training_v3.py split-locked ensemble promotion evaluator
+deployment/evaluate_current_confirmation.py fresh current-code frozen-policy replication
 deployment/ablation_study.py retrain-and-evaluate QMIX ablations
 deployment/generate_plots.py 13 data-derived scientific figures
 deployment/build_final_report.py artifact-derived final report
@@ -76,6 +79,7 @@ results/final/               raw, per-seed, summary, statistical, Q, and traject
 results/ablations/           ablation data and paired comparisons
 results/training_v2/         frozen selection and final continuation results
 results/training_v3/         frozen ensemble selection, final results, and audit
+results/current_confirmation/ prelocked current evaluator/environment replication
 results/figures/             final plots and source manifest
 results/environment_drift.json        post-hoc source-repair disclosure record
 results/environment_drift_impact.json measured effect of the feasibility repair

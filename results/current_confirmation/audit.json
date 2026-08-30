@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "scope": "Fresh current evaluator/environment replication of frozen historical Extended QMIX ONNX policies. This is not current-code retraining and does not validate physical hardware.",
+  "checks": {
+    "protocol_prelocked": true,
+    "selection_seeds_match": true,
+    "final_seeds_match": true,
+    "splits_disjoint": true,
+    "model_fingerprints_match": true,
+    "analysis_fingerprints_match": true,
+    "selection_consumption_complete": true,
+    "selection_cardinality": true,
+    "selection_clean_before_consumption": true,
+    "final_consumption_complete": true,
+    "final_cardinality": true,
+    "final_clean_before_consumption": true,
+    "selection_gate_promoted_unanimous": true,
+    "final_reward_replication_positive": true
+  },
+  "split_details": {
+    "selection": {
+      "rows": 160,
+      "environment_seed_count": 20,
+      "git_sha_before_consumption": "fc495496de912baceec834f78010857ed75a6841"
+    },
+    "final": {
+      "rows": 210,
+      "environment_seed_count": 30,
+      "git_sha_before_consumption": "43ea0b1e218a69228f504a298384bf0adc3f8c6e"
+    }
+  },
+  "final_reward_advantage": 3.702611111111112,
+  "final_reward_ci95": [
+    2.1011164199915155,
+    5.304105802230709
+  ],
+  "final_reward_p_holm": 0.0004313755698485
+}

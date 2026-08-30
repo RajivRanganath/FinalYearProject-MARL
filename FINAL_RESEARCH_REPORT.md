@@ -50,6 +50,21 @@ On the final split, unanimous voting improved over the Extended replica mean by 
 
 The ensemble requires three recurrent-model evaluations per decision, approximately tripling model storage and inference work relative to one QMIX replica. Its final intervals vary environment seeds but condition on this one selected three-model set, so they do not measure variability across independently retrained ensembles. It is therefore a stronger simulation/deployment policy but not automatically a better TinyML choice. The final seeds are consumed and frozen. See [the v3 final report](results/training_v3/final/REPORT.md) and [artifact audit](results/training_v3/audit.json).
 
+## Current-code frozen-policy confirmation
+
+The historical experiments were produced before the final same-step energy-feasibility repair, so a new protocol tested the frozen Extended policies through the current environment and evaluator without reusing any earlier split. Before evaluation it locked selection seeds 61001--61020, final seeds 62001--62030, the two voting candidates, the corrected Holm-controlled promotion rule, six ONNX model files, and the relevant analysis/environment source hashes. Majority voting failed selection; unanimous voting passed. Only the unanimous candidate advanced to the one-time final split.
+
+| Policy | Reward | Recall | Energy | Mean AoI |
+|---|---:|---:|---:|---:|
+| Extended QMIX Replica Mean | 152.21 | 0.601 | 11.96 | 5.16 |
+| QMIX Unanimous Ensemble | 155.91 | 0.604 | 11.76 | 5.24 |
+| Entropy Threshold | 160.86 | 0.607 | 11.00 | 5.56 |
+| Battery + Entropy | 151.59 | 0.596 | 10.83 | 5.84 |
+
+Against the replica mean, unanimous voting improved paired reward by 3.70 (95% CI [2.10, 5.30], Holm p=4.31e-4), recall by 0.00336, energy by 0.20056, and redundant sampling by 1.17; AoI and coverage intervals crossed zero. Against the causal threshold, the ensemble remained worse by 4.95 reward units (95% CI [-8.44, -1.46] in candidate-minus-threshold orientation), consumed 0.75 more energy, and produced 4.27 more redundant samples. It had 0.32 lower AoI, while recall and coverage remained unresolved. The corrected current evaluator therefore replicates the deployment-aggregation benefit without overturning the negative comparison to the strongest causal heuristic.
+
+This is not fresh training: all three ONNX policies still contain historical weights. It validates current evaluator/environment behavior for frozen policies, not reproducibility of the current learner or physical hardware. See [the preregistration](results/current_confirmation/PREREGISTRATION.json), [selection evidence](results/current_confirmation/selection/selection_decision.json), and [final report](results/current_confirmation/final/REPORT.md).
+
 ## Strict weight-update attempt: invalidated protocol and not promoted
 
 Refined QMIX was intended to be a `1e-4` continuation of all three Extended checkpoints to a 540k-step horizon. A later artifact-level audit found that `Optimizer.load_state_dict` restored the source checkpoint parameter-group rate after the new optimizer was constructed. Every one of the 37 Refined `opt.th` files, including all three selected checkpoints, records `3e-4`. The run therefore did **not** test the declared low-learning-rate hypothesis. A separate resume audit did correctly resolve seed 103 to its validation-selected source step 289440.

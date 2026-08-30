@@ -12,11 +12,14 @@ import onnxruntime as ort
 import pytest
 import torch
 
+import shared_config
+
 EPYMARL_SRC = Path(__file__).resolve().parents[1] / "training" / "epymarl" / "src"
 if str(EPYMARL_SRC) not in sys.path:
     sys.path.insert(0, str(EPYMARL_SRC))
 
 from deployment.audit_final_artifacts import verify_provenance
+from deployment import evaluate_current_confirmation as current_confirmation
 from hardware_eval.model_analysis import analyze_marl_policy
 from hardware_eval.quantize_model import run_quantization_evaluation
 from modules.agents.rnn_agent import RNNAgent
@@ -105,6 +108,28 @@ def test_provenance_verifier_detects_content_changes(tmp_path, monkeypatch):
     result = verify_provenance(archive)
     assert result["passed"] is False
     assert "source.py" in result["mismatched"]
+
+
+def test_current_confirmation_is_prelocked_to_new_fingerprinted_splits():
+    paths = current_confirmation._model_paths()
+    model_hashes, analysis_hashes = current_confirmation._fingerprints(paths)
+    analysis_hashes["deployment/evaluate_current_confirmation.py"] = (
+        current_confirmation._sha256(
+            current_confirmation.ROOT_DIR / "deployment/evaluate_current_confirmation.py"
+        )
+    )
+    protocol = current_confirmation._load_and_verify_preregistration(
+        model_hashes, analysis_hashes
+    )
+    selection = set(current_confirmation.SELECTION_SEEDS)
+    final = set(current_confirmation.FINAL_SEEDS)
+    historical = set(shared_config.TRAIN_SEEDS) | set(shared_config.VAL_SEEDS) | set(
+        shared_config.TEST_SEEDS
+    )
+    assert selection.isdisjoint(final)
+    assert selection.isdisjoint(historical)
+    assert final.isdisjoint(historical)
+    assert protocol["scope"].startswith("Fresh current evaluator/environment replication")
 
 
 def test_invalidated_v4_cannot_consume_untouched_final_split(tmp_path, monkeypatch):

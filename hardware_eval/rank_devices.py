@@ -42,9 +42,6 @@ _DEFAULT_SCORING_CONFIG = {
         "cost_and_toolchain": 0.10,
     },
     "latency_realtime_target_ms": 100.0,
-    "harvesting_budget": {
-        "effective_peak_harvest_energy_per_timestep_joules": 8.0,
-    },
     "toolchain_maturity_scores": {
         "strong": 100.0,
         "moderate": 70.0,
@@ -124,7 +121,6 @@ def rank_microcontrollers(
     cfg = load_scoring_config(config_path)
     weights = cfg["weights"]
     target_ms = cfg["latency_realtime_target_ms"]
-    harvest_budget_j = cfg["harvesting_budget"]["effective_peak_harvest_energy_per_timestep_joules"]
     maturity_scores = cfg["toolchain_maturity_scores"]
     blend = cfg["cost_and_toolchain_blend"]
 
@@ -141,15 +137,18 @@ def rank_microcontrollers(
             "shrink. Flag to the team (see module_c_hardware_eval_prompt.md)."
         )
 
-    # Normalisation pools are built from feasible devices only, so a disqualified
-    # device can never stretch or compress the scale used to rank the survivors.
+    # The cost pool is built from feasible devices only, so a disqualified device
+    # cannot stretch or compress the scale used to rank the survivors. Energy fit
+    # and memory fit are scored on absolute targets, not a relative pool.
     pool = feasible_keys if feasible_keys else list(devices.keys())
-    energies = {k: energy_report[k]["energy_per_inference_microjoules"] for k in devices}
+    decision_energy_uj = {k: energy_report[k]["energy_per_decision_microjoules"] for k in devices}
+    budget_fractions = {
+        k: energy_report[k]["decision_energy_as_fraction_of_harvest_budget"] for k in devices
+    }
     latencies = {k: lat_report[k]["estimated_latency_nominal_ms"] for k in devices}
     headrooms = {k: mem_report[k]["sram_headroom_kb"] for k in devices}
     costs = {k: devices[k]["unit_cost_usd"] for k in devices}
 
-    e_lo, e_hi = min(energies[k] for k in pool), max(energies[k] for k in pool)
     c_lo, c_hi = min(costs[k] for k in pool), max(costs[k] for k in pool)
 
     ranked_list = []
@@ -157,10 +156,12 @@ def rank_microcontrollers(
     for dev_key, dev in devices.items():
         disqualified = not mem_report[dev_key]["is_feasible"]
 
-        # Energy fit (40%): lower energy per inference => better fit within budget.
-        s_energy = _minmax_lower_is_better(energies[dev_key], e_lo, e_hi)
-        energy_j = energies[dev_key] * 1e-6
-        energy_budget_fraction = energy_j / harvest_budget_j if harvest_budget_j else float("nan")
+        # Energy fit (40%): decision energy as a fraction of the per-decision solar
+        # harvesting budget, less is better. Absolute, not a relative rank: a
+        # device that would strain the budget is punished; devices far under it
+        # all score near 100 (the report flags when this axis is non-discriminating).
+        energy_budget_fraction = budget_fractions[dev_key]
+        s_energy = 100.0 * max(0.0, min(1.0, 1.0 - energy_budget_fraction))
 
         # Memory fit (30%): how comfortably the model fits in this device's SRAM.
         s_memory = _memory_fit_score(
@@ -202,8 +203,8 @@ def rank_microcontrollers(
             },
             "raw_metrics": {
                 "nominal_latency_ms": latencies[dev_key],
-                "energy_per_inference_uj": energies[dev_key],
-                "energy_as_fraction_of_harvest_budget": round(energy_budget_fraction, 6),
+                "energy_per_decision_uj": decision_energy_uj[dev_key],
+                "energy_as_fraction_of_harvest_budget": energy_budget_fraction,
                 "sram_headroom_kb": headrooms[dev_key],
                 "unit_cost_usd": costs[dev_key],
                 "tflite_maturity": dev["tflite_micro_support"],
@@ -267,10 +268,18 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
     cfg = load_scoring_config()
     w = cfg["weights"]
     target_ms = cfg["latency_realtime_target_ms"]
-    harvest_budget_j = cfg["harvesting_budget"]["effective_peak_harvest_energy_per_timestep_joules"]
+    harvest_meta = eng_rep["_harvest_budget"]
+    harvest_budget_j = harvest_meta["effective_peak_joules_per_timestep"]
 
     eligible = [r for r in rankings if not r["disqualified"]]
     disqualified = [r for r in rankings if r["disqualified"]]
+    device_keys = list(device_db.keys())
+    max_budget_fraction = max(
+        eng_rep[k]["decision_energy_as_fraction_of_harvest_budget"] for k in device_keys
+    )
+    energy_non_discriminating = all(
+        eng_rep[k]["decision_energy_negligible_vs_budget"] for k in device_keys
+    )
 
     md = []
     md.append("# Module C: Analytical TinyML Hardware Estimate (Not Deployment Validation)\n")
@@ -285,9 +294,20 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
         f"Energy fit {w['energy_fit'] * 100:.0f}% · Memory fit {w['memory_fit'] * 100:.0f}% · "
         f"Latency {w['latency'] * 100:.0f}% · Cost + toolchain {w['cost_and_toolchain'] * 100:.0f}%. "
         f"Latency is scored against a {target_ms:.0f} ms real-time target; energy fit is "
-        f"measured against Module A's per-decision solar budget of {harvest_budget_j:.0f} J. "
-        "Any device failing the Phase 4 memory check is disqualified before ranking.\n\n"
+        f"decision energy as a fraction of Module A's {harvest_budget_j:.0f} J per-decision "
+        "solar budget (less is better). Any device failing the Phase 4 memory check is "
+        "disqualified before ranking.\n\n"
     )
+
+    if energy_non_discriminating:
+        md.append(
+            f"> **Read the energy-fit column with care.** Every candidate's per-decision energy "
+            f"is under {max_budget_fraction * 100:.4f}% of the {harvest_budget_j:.0f} J harvesting "
+            "budget, so all four score at the ceiling on energy fit and the 40%-weighted axis is "
+            "**not** separating the devices on feasibility. The ranking is effectively decided by "
+            "memory headroom, latency margin, and cost + toolchain maturity. If the team wants "
+            "energy efficiency to drive the result, retune the weights in `scoring_config.json`.\n\n"
+        )
 
     if not eligible:
         md.append(
@@ -296,7 +316,7 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
             "Module B's network must be made smaller; raise this with the team before Phase 3.\n\n"
         )
 
-    md.append("| Rank | Candidate Device | Composite (0–100) | Energy fit | Memory fit | Latency | Cost + toolchain | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |\n")
+    md.append("| Rank | Candidate Device | Composite (0–100) | Energy fit | Memory fit | Latency | Cost + toolchain | Nominal Latency | Energy / Decision | Unit Cost | Primary Strength |\n")
     md.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n")
     for r in rankings:
         raw = r["raw_metrics"]
@@ -306,7 +326,7 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
             f"| **{rank_label}** | **{r['device_name']}** | **{r['composite_score']}** | "
             f"{b['energy_fit_score']} | {b['memory_fit_score']} | {b['latency_score']} | "
             f"{b['cost_and_toolchain_score']} | {raw['nominal_latency_ms']} ms | "
-            f"{raw['energy_per_inference_uj']} µJ | ${raw['unit_cost_usd']:.2f} | {r['justification']} |\n"
+            f"{raw['energy_per_decision_uj']} µJ | ${raw['unit_cost_usd']:.2f} | {r['justification']} |\n"
         )
 
     if disqualified:
@@ -356,16 +376,66 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
     )
 
     md.append("---\n\n")
-    md.append("## 4. Latency & Energy-Per-Inference Breakdown\n\n")
-    md.append("| Device | Clock Speed | SIMD Library | Latency (Opt / Nom / Cons) | Active Power | Energy / Inference | Decision Cost vs. Sampling |\n")
-    md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n")
-    for k, v in lat_rep.items():
+    md.append("## 4. Latency, Energy & Harvesting-Budget Fit (Phase 5–6)\n\n")
+    md.append(
+        "One MARL decision is three single-replica inferences (the deployment ensemble votes). "
+        "Energy is `V x I x t` with `t` the nominal per-decision latency. "
+        "Latency counts Gemm/MatMul MACs only; GRU gate elementwise ops and sigmoid/tanh "
+        "activations are **not** counted, which understates latency on the FPU-less RP2040.\n\n"
+    )
+    md.append("| Device | Clock Speed | SIMD Library | Latency (Opt / Nom / Cons) | Active Power | Energy / Inference | Energy / Decision | Decision vs. Sample Action |\n")
+    md.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
+    for k in device_keys:
+        v = lat_rep[k]
         e = eng_rep[k]
-        md.append(f"| {v['device_name']} | {v['clock_speed_mhz']} MHz | {v['acceleration_kernel']} | {v['estimated_latency_optimistic_ms']} / {v['estimated_latency_nominal_ms']} / {v['estimated_latency_conservative_ms']} ms | {e['active_power_mw']} mW | **{e['energy_per_inference_microjoules']} µJ** | {e['inference_energy_as_pct_of_sample_action']}% of sample cost |\n")
+        md.append(
+            f"| {v['device_name']} | {v['clock_speed_mhz']} MHz | {v['acceleration_kernel']} | "
+            f"{v['estimated_latency_optimistic_ms']} / {v['estimated_latency_nominal_ms']} / "
+            f"{v['estimated_latency_conservative_ms']} ms | {e['active_power_mw']} mW | "
+            f"{e['energy_per_single_inference_microjoules']} µJ | "
+            f"**{e['energy_per_decision_microjoules']} µJ** | "
+            f"{e['decision_energy_as_pct_of_sample_action']}% of sample cost |\n"
+        )
 
-    md.append("\n### Key Scientific Finding: Energy Return on Investment (ROI)\n")
+    md.append(
+        f"\n### Harvesting-budget fit\n\n"
+        f"Module A's model ({harvest_meta['profile_source']}) gives an effective per-decision "
+        f"solar budget of **{harvest_budget_j:.0f} J** at peak sun "
+        f"({harvest_meta['ideal_peak_joules_per_timestep']:.0f} J idealised, before the "
+        f"{harvest_meta['normalized_max_harvest_rate']} normalized cap), one decision per "
+        f"{harvest_meta['timestep_seconds']:.0f} s timestep. The per-decision figure below "
+        "folds each device's deep-sleep current across the rest of the timestep.\n\n"
+    )
+    md.append("| Device | Energy / Decision | Decision as % of solar budget | Duty-cycle step (decision + sleep) | Duty-cycle as % of budget |\n")
+    md.append("| :--- | :---: | :---: | :---: | :---: |\n")
+    for k in device_keys:
+        e = eng_rep[k]
+        md.append(
+            f"| {e['device_name']} | {e['energy_per_decision_microjoules']} µJ | "
+            f"{e['decision_energy_as_fraction_of_harvest_budget'] * 100:.5f}% | "
+            f"{e['duty_cycle_step_energy_millijoules']} mJ | "
+            f"{e['duty_cycle_step_as_fraction_of_harvest_budget'] * 100:.4f}% |\n"
+        )
+
+    if energy_non_discriminating:
+        md.append(
+            f"\n> **Is energy fit a real discriminator here? No.** Every candidate uses under "
+            f"{max_budget_fraction * 100:.5f}% of the per-decision harvesting budget, and even the "
+            "full duty-cycle step (decision plus a whole timestep of deep sleep) stays a small "
+            "fraction of it. Energy fit is not a feasibility risk for any listed device; it only "
+            "separates them on efficiency margin. The Phase 7 ranking is carried by memory, "
+            "latency, and cost + toolchain.\n"
+        )
+    else:
+        md.append(
+            f"\n> At least one candidate uses a non-trivial share of the per-decision harvesting "
+            f"budget (max {max_budget_fraction * 100:.2f}%); energy fit is a genuine discriminator "
+            "in this ranking.\n"
+        )
+
+    md.append("\n### Energy Return on Investment (ROI)\n")
     md.append("- A full IoT sample action (sensing + MCU active + RF transmission) consumes **~14,030 µJ (14.03 mJ)**.\n")
-    projected = [value["energy_per_inference_microjoules"] for value in eng_rep.values()]
+    projected = [eng_rep[k]["energy_per_decision_microjoules"] for k in device_keys]
     md.append(
         f"- The specification model projects **{min(projected):.2f} µJ to "
         f"{max(projected):.2f} µJ** per three-replica decision.\n"
@@ -394,6 +464,30 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
                 "This is numerical host evidence for one replica, not a converted microcontroller "
                 "binary, whole-ensemble validation, or measured device performance.\n"
             )
+
+    md.append("\n---\n\n## 6. Interface Deviation from the Master-Prompt Contract\n\n")
+    md.append(
+        "The master prompt's shared interface contract described a 3-input / 2-output "
+        "feed-forward policy. The delivered model does not match that shape; "
+        "`shared_config.py` is the source of truth and every estimate above is built "
+        "against the real graph:\n\n"
+    )
+    md.append(
+        f"- **Observation is {stats['input_dim']}-dimensional**, not 3.\n"
+        f"- **The policy is recurrent (GRU)**: each call also takes and returns a "
+        f"{stats['hidden_dim']}-dim hidden state alongside the {stats['output_dim']} Q-values.\n"
+        f"- **Deployment votes a {stats['replica_count']}-replica ensemble per agent decision** "
+        "(unanimous-vote SAMPLE aggregation), so one \"inference\" in Phases 5–6 is "
+        f"{stats['replica_count']} forward passes of the single-replica graph.\n\n"
+    )
+    md.append(
+        f"Deployment cost of the deviation: {stats['total_parameters']:,} parameters "
+        f"({stats['parameters_per_replica']:,} per replica x {stats['replica_count']}), "
+        f"{stats['total_macs_per_agent_decision']:,} MACs per agent decision, plus a "
+        f"{stats['recurrent_state_fp32_bytes']:,}-byte fp32 recurrent-state buffer carried "
+        "between timesteps. Synthetic calibration and concordance inputs in Phase 3 use the "
+        f"{stats['input_dim']}-dim observation with a zeroed initial hidden state.\n"
+    )
 
     report_text = "".join(md)
     with open(output_path, "w", encoding="utf-8", newline="\n") as f:

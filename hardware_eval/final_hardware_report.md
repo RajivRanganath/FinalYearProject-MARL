@@ -7,16 +7,18 @@
 
 This is a provisional ranking under explicit analytical assumptions for the three-replica v3 ensemble. It must not be read as proof that the recurrent graph is supported or deployable on any listed device.
 
-**Phase 7 rubric** (from `hardware_eval/scoring_config.json`): Energy fit 40% · Memory fit 30% · Latency 20% · Cost + toolchain 10%. Latency is scored against a 100 ms real-time target; energy fit is measured against Module A's per-decision solar budget of 8 J. Any device failing the Phase 4 memory check is disqualified before ranking.
+**Phase 7 rubric** (from `hardware_eval/scoring_config.json`): Energy fit 40% · Memory fit 30% · Latency 20% · Cost + toolchain 10%. Latency is scored against a 100 ms real-time target; energy fit is decision energy as a fraction of Module A's 8 J per-decision solar budget (less is better). Any device failing the Phase 4 memory check is disqualified before ranking.
 
-| Rank | Candidate Device | Composite (0–100) | Energy fit | Memory fit | Latency | Cost + toolchain | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |
+> **Read the energy-fit column with care.** Every candidate's per-decision energy is under 0.0088% of the 8 J harvesting budget, so all four score at the ceiling on energy fit and the 40%-weighted axis is **not** separating the devices on feasibility. The ranking is effectively decided by memory headroom, latency margin, and cost + toolchain maturity. If the team wants energy efficiency to drive the result, retune the weights in `scoring_config.json`.
+
+| Rank | Candidate Device | Composite (0–100) | Energy fit | Memory fit | Latency | Cost + toolchain | Nominal Latency | Energy / Decision | Unit Cost | Primary Strength |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **#1** | **Arduino Nano 33 BLE Sense (Nordic nRF52840)** | **92.52** | 100.0 | 92.5 | 98.8 | 50.0 | 2.346 ms | 116.13 µJ | $31.00 | Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). |
-| **#2** | **Raspberry Pi Pico (RP2040)** | **72.95** | 43.5 | 92.7 | 96.6 | 84.1 | 6.773 ms | 447.02 µJ | $4.00 | Low cost ($4.00) and dual-core Cortex-M0+, but penalised by no native int8 SIMD, 390 µA sleep current, and no integrated radio on the base board. |
-| **#3** | **Espressif ESP32-WROOM-32** | **61.59** | 7.0 | 96.3 | 99.4 | 100.0 | 1.251 ms | 660.53 µJ | $3.50 | Balanced choice: low unit cost ($3.50), 240 MHz with ESP-NN int8 SIMD, 520 KB SRAM, and native Wi-Fi/BLE. |
-| **#4** | **Bharat Pi Node (ESP32 Silicon Core)** | **56.86** | 0.0 | 96.3 | 99.4 | 80.9 | 1.251 ms | 701.81 µJ | $14.00 | Identical ESP32 silicon performance with turnkey prototyping peripherals, suitable for rapid pilot deployment at moderate cost ($14.00). |
+| **#1** | **Espressif ESP32-WROOM-32** | **98.76** | 100.0 | 96.3 | 99.4 | 100.0 | 1.251 ms | 660.53 µJ | $3.50 | Balanced choice: low unit cost ($3.50), 240 MHz with ESP-NN int8 SIMD, 520 KB SRAM, and native Wi-Fi/BLE. |
+| **#2** | **Bharat Pi Node (ESP32 Silicon Core)** | **96.86** | 100.0 | 96.3 | 99.4 | 80.9 | 1.251 ms | 701.81 µJ | $14.00 | Identical ESP32 silicon performance with turnkey prototyping peripherals, suitable for rapid pilot deployment at moderate cost ($14.00). |
+| **#3** | **Raspberry Pi Pico (RP2040)** | **95.55** | 100.0 | 92.7 | 96.6 | 84.1 | 6.773 ms | 447.02 µJ | $4.00 | Low cost ($4.00) and dual-core Cortex-M0+, but penalised by no native int8 SIMD, 390 µA sleep current, and no integrated radio on the base board. |
+| **#4** | **Arduino Nano 33 BLE Sense (Nordic nRF52840)** | **92.52** | 100.0 | 92.5 | 98.8 | 50.0 | 2.346 ms | 116.13 µJ | $31.00 | Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). |
 
-**Top recommendation: Arduino Nano 33 BLE Sense (Nordic nRF52840)** (composite 92.52). Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). This is an analytical estimate for a panel to scrutinise, not a validated deployment result.
+**Top recommendation: Espressif ESP32-WROOM-32** (composite 98.76). Balanced choice: low unit cost ($3.50), 240 MHz with ESP-NN int8 SIMD, 520 KB SRAM, and native Wi-Fi/BLE. This is an analytical estimate for a panel to scrutinise, not a validated deployment result.
 
 ---
 
@@ -46,16 +48,31 @@ All values below are rendered directly from `hardware_eval/device_specs.json`, w
 
 ---
 
-## 4. Latency & Energy-Per-Inference Breakdown
+## 4. Latency, Energy & Harvesting-Budget Fit (Phase 5–6)
 
-| Device | Clock Speed | SIMD Library | Latency (Opt / Nom / Cons) | Active Power | Energy / Inference | Decision Cost vs. Sampling |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Espressif ESP32-WROOM-32 | 240 MHz | ESP-NN (vectorized assembly kernels) | 0.626 / 1.251 / 2.502 ms | 528.0 mW | **660.53 µJ** | 4.707% of sample cost |
-| Bharat Pi Node (ESP32 Silicon Core) | 240 MHz | ESP-NN via ESP-IDF / Arduino ESP32 core | 0.626 / 1.251 / 2.502 ms | 561.0 mW | **701.81 µJ** | 5.001% of sample cost |
-| Raspberry Pi Pico (RP2040) | 133 MHz | None (Standard 32-bit ALU emulation) | 4.516 / 6.773 / 10.16 ms | 66.0 mW | **447.02 µJ** | 3.185% of sample cost |
-| Arduino Nano 33 BLE Sense (Nordic nRF52840) | 64 MHz | Arm CMSIS-NN (vectorized DSP instructions) | 1.173 / 2.346 / 4.692 ms | 49.5 mW | **116.13 µJ** | 0.828% of sample cost |
+One MARL decision is three single-replica inferences (the deployment ensemble votes). Energy is `V x I x t` with `t` the nominal per-decision latency. Latency counts Gemm/MatMul MACs only; GRU gate elementwise ops and sigmoid/tanh activations are **not** counted, which understates latency on the FPU-less RP2040.
 
-### Key Scientific Finding: Energy Return on Investment (ROI)
+| Device | Clock Speed | SIMD Library | Latency (Opt / Nom / Cons) | Active Power | Energy / Inference | Energy / Decision | Decision vs. Sample Action |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Espressif ESP32-WROOM-32 | 240 MHz | ESP-NN (vectorized assembly kernels) | 0.626 / 1.251 / 2.502 ms | 528.0 mW | 220.176 µJ | **660.53 µJ** | 4.707% of sample cost |
+| Bharat Pi Node (ESP32 Silicon Core) | 240 MHz | ESP-NN via ESP-IDF / Arduino ESP32 core | 0.626 / 1.251 / 2.502 ms | 561.0 mW | 233.937 µJ | **701.81 µJ** | 5.001% of sample cost |
+| Raspberry Pi Pico (RP2040) | 133 MHz | None (Standard 32-bit ALU emulation) | 4.516 / 6.773 / 10.16 ms | 66.0 mW | 149.006 µJ | **447.02 µJ** | 3.185% of sample cost |
+| Arduino Nano 33 BLE Sense (Nordic nRF52840) | 64 MHz | Arm CMSIS-NN (vectorized DSP instructions) | 1.173 / 2.346 / 4.692 ms | 49.5 mW | 38.709 µJ | **116.13 µJ** | 0.828% of sample cost |
+
+### Harvesting-budget fit
+
+Module A's model (environment.energy_model.PhysicalEnergyProfile) gives an effective per-decision solar budget of **8 J** at peak sun (15 J idealised, before the 0.08 normalized cap), one decision per 300 s timestep. The per-decision figure below folds each device's deep-sleep current across the rest of the timestep.
+
+| Device | Energy / Decision | Decision as % of solar budget | Duty-cycle step (decision + sleep) | Duty-cycle as % of budget |
+| :--- | :---: | :---: | :---: | :---: |
+| Espressif ESP32-WROOM-32 | 660.53 µJ | 0.00826% | 5.6105 mJ | 0.0701% |
+| Bharat Pi Node (ESP32 Silicon Core) | 701.81 µJ | 0.00877% | 20.5017 mJ | 0.2563% |
+| Raspberry Pi Pico (RP2040) | 447.02 µJ | 0.00559% | 386.5383 mJ | 4.8317% |
+| Arduino Nano 33 BLE Sense (Nordic nRF52840) | 116.13 µJ | 0.00145% | 5.0661 mJ | 0.0633% |
+
+> **Is energy fit a real discriminator here? No.** Every candidate uses under 0.00877% of the per-decision harvesting budget, and even the full duty-cycle step (decision plus a whole timestep of deep sleep) stays a small fraction of it. Energy fit is not a feasibility risk for any listed device; it only separates them on efficiency margin. The Phase 7 ranking is carried by memory, latency, and cost + toolchain.
+
+### Energy Return on Investment (ROI)
 - A full IoT sample action (sensing + MCU active + RF transmission) consumes **~14,030 µJ (14.03 mJ)**.
 - The specification model projects **116.13 µJ to 701.81 µJ** per three-replica decision.
 - These are projections, not measured energy. A target build and board-level power trace are required before claiming net-positive edge deployment.
@@ -65,3 +82,15 @@ All values below are rendered directly from `hardware_eval/device_specs.json`, w
 ## 5. Host ONNX Quantization Check
 
 One Extended QMIX replica (`results/upgrade_models/extended/coordinated/qmix_seed101.onnx`) was quantized on the host with Static PTQ (KL Divergence / Entropy). Serialized size changed from 116.92 KB to 52.07 KB (2.25x), with 99.50% action agreement over 2,000 synthetic recurrent inputs (mean |ΔQ| = 0.0055, max |ΔQ| = 0.1545). This is numerical host evidence for one replica, not a converted microcontroller binary, whole-ensemble validation, or measured device performance.
+
+---
+
+## 6. Interface Deviation from the Master-Prompt Contract
+
+The master prompt's shared interface contract described a 3-input / 2-output feed-forward policy. The delivered model does not match that shape; `shared_config.py` is the source of truth and every estimate above is built against the real graph:
+
+- **Observation is 5-dimensional**, not 3.
+- **The policy is recurrent (GRU)**: each call also takes and returns a 64-dim hidden state alongside the 2 Q-values.
+- **Deployment votes a 3-replica ensemble per agent decision** (unanimous-vote SAMPLE aggregation), so one "inference" in Phases 5–6 is 3 forward passes of the single-replica graph.
+
+Deployment cost of the deviation: 76,422 parameters (25,474 per replica x 3), 75,072 MACs per agent decision, plus a 3,072-byte fp32 recurrent-state buffer carried between timesteps. Synthetic calibration and concordance inputs in Phase 3 use the 5-dim observation with a zeroed initial hidden state.

@@ -14,15 +14,15 @@
   },
   "latency_realtime_target_ms": 100.0,
   "latency_scoring_note": "Score is 100 at 0 ms, 50 at the real-time target, and 0 at twice the target. Piecewise-linear so being well under 100 ms is rewarded but any sub-target device still passes comfortably.",
-  "harvesting_budget": {
-    "source": "environment/energy_model.py :: PhysicalEnergyProfile (coordinated with Module A)",
+  "harvesting_budget_reference": {
+    "authority": "environment/energy_model.py :: PhysicalEnergyProfile, read at runtime by hardware_eval/energy_estimator.py",
+    "note": "The ranking does NOT read these numbers. Phase 6 (energy_estimator.py) derives the per-decision solar budget from Module A's model and emits each device's decision_energy_as_fraction_of_harvest_budget; Phase 7 scores energy fit as 100 * (1 - that fraction). The values below are a documentation cross-check only.",
     "nominal_peak_harvest_power_mw": 50.0,
     "timestep_seconds": 300,
     "simulation_battery_capacity_joules": 100.0,
     "ideal_peak_harvest_energy_per_timestep_joules": 15.0,
     "normalized_max_harvest_rate": 0.08,
-    "effective_peak_harvest_energy_per_timestep_joules": 8.0,
-    "note": "One MARL decision is taken per 300 s timestep. effective_peak_harvest_energy_per_timestep_joules = normalized_max_harvest_rate * simulation_battery_capacity_joules is the per-decision solar budget the inference energy is measured against."
+    "effective_peak_harvest_energy_per_timestep_joules": 8.0
   },
   "toolchain_maturity_scores": {
     "strong": 100.0,

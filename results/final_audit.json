@@ -217,8 +217,9 @@
       "name": "provenance_hashes",
       "passed": true,
       "evidence": {
+        "archive": "results/provenance_current.json",
         "passed": true,
-        "checked_files": 231,
+        "checked_files": 277,
         "missing": [],
         "mismatched": {}
       }

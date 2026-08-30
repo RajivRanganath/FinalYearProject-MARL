@@ -81,7 +81,7 @@ Module A's model (environment.energy_model.PhysicalEnergyProfile) gives an effec
 
 ## 5. Host ONNX Quantization Check
 
-One Extended QMIX replica (`results/upgrade_models/extended/coordinated/qmix_seed101.onnx`) was quantized on the host with Static PTQ (KL Divergence / Entropy). Serialized size changed from 116.92 KB to 52.07 KB (2.25x), with 99.50% action agreement over 2,000 synthetic recurrent inputs (mean |ΔQ| = 0.0055, max |ΔQ| = 0.1545). This is numerical host evidence for one replica, not a converted microcontroller binary, whole-ensemble validation, or measured device performance.
+One Extended QMIX replica (`results/upgrade_models/extended/coordinated/qmix_seed101.onnx`) was quantized on the host with Static PTQ (KL Divergence / Entropy). Serialized size changed from 116.92 KB to 52.06 KB (2.25x), with 99.70% action agreement over 2,000 inputs arranged as 100 recurrent sequences of 20 steps (mean |ΔQ| = 0.0075, max |ΔQ| = 0.1310; mean hidden-state error = 0.0071, max = 0.0859). This is numerical host evidence for one replica, not a converted microcontroller binary, whole-ensemble validation, or measured device performance.
 
 ---
 

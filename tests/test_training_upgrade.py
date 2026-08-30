@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -201,6 +203,25 @@ def test_resume_resolves_foreign_absolute_manifest_path(tmp_path, monkeypatch):
     assert step == 289_440
     assert root / str(step) == checkpoint
     assert train_module._portable_path(checkpoint) == relative
+
+
+def test_packaged_resume_checkpoint_manifest_matches_disk():
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "results/resume_checkpoint_manifest.json").read_text())
+    assert manifest["status"] == "PORTABLE_SELECTED_CHECKPOINTS_ONLY"
+    assert manifest["checkpoint_count"] == len(manifest["checkpoints"]) == 6
+    assert {(row["profile"], row["seed"]) for row in manifest["checkpoints"]} == {
+        (profile, seed)
+        for profile in ("improved", "extended")
+        for seed in (101, 102, 103)
+    }
+    for row in manifest["checkpoints"]:
+        checkpoint = root / row["checkpoint"]
+        for name in manifest["files_per_checkpoint"]:
+            path = checkpoint / name
+            recorded = row["files"][name]
+            assert path.stat().st_size == recorded["bytes"]
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == recorded["sha256"]
 
 
 def test_qlearner_resume_synchronises_target_mixer(tmp_path):

@@ -42,6 +42,27 @@ def test_quantizer_refuses_float_model_as_its_output():
         run_quantization_evaluation(model_path, model_path, n_test_samples=1)
 
 
+def test_committed_quantization_report_uses_recurrent_trajectories():
+    report = json.loads(
+        (Path(__file__).resolve().parents[1] / "hardware_eval/quantization_report.json").read_text()
+    )
+    assert report["status"] == "HOST_ONNX_RUNTIME_RECURRENT_FIDELITY_ONLY"
+    assert report["calibration_sequence_count"] > 1
+    assert report["calibration_steps_per_sequence"] > 1
+    assert report["calibration_samples"] == (
+        report["calibration_sequence_count"] * report["calibration_steps_per_sequence"]
+    )
+    assert report["test_sequence_count"] > 1
+    assert report["test_steps_per_sequence"] > 1
+    assert report["test_samples_evaluated"] == (
+        report["test_sequence_count"] * report["test_steps_per_sequence"]
+    )
+    assert report["neighbor_sampling_rate_masked"] is True
+    assert report["mean_absolute_error_hidden_state"] >= 0.0
+    assert "\\" not in report["float32_model_path"]
+    assert "\\" not in report["quantized_int8_model_path"]
+
+
 def test_export_marks_recurrent_outputs_with_dynamic_batch(tmp_path):
     args = SimpleNamespace(hidden_dim=64, n_actions=2, use_rnn=True)
     checkpoint = tmp_path / "checkpoint"

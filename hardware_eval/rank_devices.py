@@ -448,6 +448,8 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
         needed = {
             "float32_file_size_kb", "int8_file_size_kb", "compression_ratio",
             "action_concordance_percentage", "test_samples_evaluated",
+            "test_sequence_count", "test_steps_per_sequence",
+            "mean_absolute_error_hidden_state", "max_hidden_state_error",
         }
         if needed.issubset(quant):
             md.append("\n---\n\n## 5. Host ONNX Quantization Check\n\n")
@@ -458,9 +460,14 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
                 f"Serialized size changed from {quant['float32_file_size_kb']:.2f} KB to "
                 f"{quant['int8_file_size_kb']:.2f} KB ({quant['compression_ratio']:.2f}x), with "
                 f"{quant['action_concordance_percentage']:.2f}% action agreement over "
-                f"{quant['test_samples_evaluated']:,} synthetic recurrent inputs "
+                f"{quant['test_samples_evaluated']:,} inputs arranged as "
+                f"{quant['test_sequence_count']} recurrent sequences of "
+                f"{quant['test_steps_per_sequence']} steps "
                 f"(mean |ΔQ| = {quant.get('mean_absolute_error_q_values', float('nan')):.4f}, "
-                f"max |ΔQ| = {quant.get('max_q_value_error', float('nan')):.4f}). "
+                f"max |ΔQ| = {quant.get('max_q_value_error', float('nan')):.4f}; "
+                f"mean hidden-state error = "
+                f"{quant.get('mean_absolute_error_hidden_state', float('nan')):.4f}, "
+                f"max = {quant.get('max_hidden_state_error', float('nan')):.4f}). "
                 "This is numerical host evidence for one replica, not a converted microcontroller "
                 "binary, whole-ensemble validation, or measured device performance.\n"
             )

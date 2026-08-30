@@ -1,0 +1,73 @@
+{
+  "status": "PORTABLE_SELECTED_CHECKPOINTS_ONLY",
+  "purpose": "Minimal PyTorch state required to resume the selected Improved and Extended coordinated QMIX runs on a fresh clone.",
+  "scope_limit": "These are historical optimizer/model states. They do not authorize reuse of consumed evaluation splits or validate the current training code.",
+  "checkpoint_count": 6,
+  "files_per_checkpoint": [
+    "agent.th",
+    "mixer.th",
+    "opt.th"
+  ],
+  "checkpoints": [
+    {
+      "profile": "improved",
+      "seed": 101,
+      "checkpoint": "results/upgrade_experiments/coordinated/qmix/seed101/20260819T180158.078730Z/models/qmix_seed101_iot_coordinated_2026-08-19 23:31:59.737195/180288",
+      "files": {
+        "agent.th": {"bytes": 104945, "sha256": "c98e847cbbceca9a1d48475353ef96fbdd38db80a9ab05e7fa2ce98832533081"},
+        "mixer.th": {"bytes": 62353, "sha256": "592f03e469eba28a7cfe1ecfc47fd00c1bdcbed209ee11a7944a086633c133db"},
+        "opt.th": {"bytes": 334781, "sha256": "7330bfb5a5f51d8e872400ccaedda81fdd6f3f83e50d6c98f1532a3f06820158"}
+      }
+    },
+    {
+      "profile": "improved",
+      "seed": 102,
+      "checkpoint": "results/upgrade_experiments/coordinated/qmix/seed102/20260819T181142.512841Z/models/qmix_seed102_iot_coordinated_2026-08-19 23:41:44.251598/180288",
+      "files": {
+        "agent.th": {"bytes": 104945, "sha256": "18e219c6ca0aa712d9c3a47295b5ef3589015bd553ccd73564ee9082cb7edc8a"},
+        "mixer.th": {"bytes": 62353, "sha256": "b53259503eac2973bc7ad649f7f65eff3c51e602f9e2bb59af5297e21ac1afb8"},
+        "opt.th": {"bytes": 334781, "sha256": "d8b404e9e339da89d7a4adea3738b7af8631fbe421dbf1bd4b33283fe3187219"}
+      }
+    },
+    {
+      "profile": "improved",
+      "seed": 103,
+      "checkpoint": "results/upgrade_experiments/coordinated/qmix/seed103/20260819T182115.647349Z/models/qmix_seed103_iot_coordinated_2026-08-19 23:51:17.606658/180288",
+      "files": {
+        "agent.th": {"bytes": 104945, "sha256": "b02f8f0ad3837bc8060842e3a83d6e5a28ca149e60ebe69469e4f9d820b0c0ea"},
+        "mixer.th": {"bytes": 62353, "sha256": "c1af21f3ae9329f962a96de81f56d706824167f232997261d818519de4d2e3db"},
+        "opt.th": {"bytes": 334781, "sha256": "cf2ee5445061cf6b44add44951e0d244301a24d18af3e5caf0796444b39aaeb4"}
+      }
+    },
+    {
+      "profile": "extended",
+      "seed": 101,
+      "checkpoint": "results/upgrade_experiments/coordinated/qmix/seed101/20260819T190116.622124Z/models/qmix_seed101_iot_coordinated_2026-08-20 00:31:18.191430/360288",
+      "files": {
+        "agent.th": {"bytes": 104945, "sha256": "d65f783281ace74a190d911d952f40ac2bfa18bc8598ec390e50f32a4ea4b4f4"},
+        "mixer.th": {"bytes": 62353, "sha256": "30c4853bf7bba24f8ac778c3d48db94c9ce0f4f4e5ee477478979fab934c9dc5"},
+        "opt.th": {"bytes": 334781, "sha256": "427f5e86d99ed7fa1c867348df2c160a6156555c902fd2479cd81f629ca65510"}
+      }
+    },
+    {
+      "profile": "extended",
+      "seed": 102,
+      "checkpoint": "results/upgrade_experiments/coordinated/qmix/seed102/20260819T191105.489897Z/models/qmix_seed102_iot_coordinated_2026-08-20 00:41:07.138648/360288",
+      "files": {
+        "agent.th": {"bytes": 104945, "sha256": "33b8c49759f9f13b40cddf43f0a65090822ed3573c752508ff9dda69977d5e29"},
+        "mixer.th": {"bytes": 62353, "sha256": "a1f75d6a74a1d73d3330b32ba874afec3054b72ae1bd10e2dd4fe3937606f30d"},
+        "opt.th": {"bytes": 334781, "sha256": "e460e4121ba3f035cc84e4e6e5fc2879dfff0a62b0a40a1c0ca3c90e8d40d89c"}
+      }
+    },
+    {
+      "profile": "extended",
+      "seed": 103,
+      "checkpoint": "results/upgrade_experiments/coordinated/qmix/seed103/20260819T192014.803309Z/models/qmix_seed103_iot_coordinated_2026-08-20 00:50:16.794383/289440",
+      "files": {
+        "agent.th": {"bytes": 104945, "sha256": "5b7f65bae00509b2dccd829b794939b0fceaebdd73c1d8f6c3fcdf6e83512dc1"},
+        "mixer.th": {"bytes": 62353, "sha256": "42cdddeec4114f096ecfcb2f6da8b1a4464f914637302d8327cc4beccf3be992"},
+        "opt.th": {"bytes": 334781, "sha256": "7455151e9dd0764711a0945320a5bf37422476e3530290dd4b250c3c66b197e2"}
+      }
+    }
+  ]
+}

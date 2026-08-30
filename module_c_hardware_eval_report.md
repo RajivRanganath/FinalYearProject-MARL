@@ -193,7 +193,7 @@ The master-prompt "shared contract" described a **3-input / 2-output feed-forwar
 
 **`model_analysis.py`** parses the real ONNX graph (not hard-coded numbers): reads initializers for parameter counts, walks `Gemm`/`MatMul`/GRU nodes for MACs, and derives the int8 memory projection. Output is labelled `ANALYTICAL_GRAPH_ACCOUNTING_ONLY` — it does **not** claim a successful conversion.
 
-**Synthetic inputs** (until Module B ships logged observations): 5-dim observations with a **zeroed initial hidden state**, feature ranges chosen to mimic Module A (battery 0.1–1.0, event-proxy U-shaped `Beta(0.5,0.5)`, others uniform 0–1).
+**Synthetic inputs** (until Module B ships logged observations): 5-dim observations arranged in recurrent trajectories. Hidden state is zeroed only at each sequence boundary and then carried step to step. Feature ranges mimic Module A (battery 0.1–1.0, event-proxy U-shaped `Beta(0.5,0.5)`, AoI and harvest uniform 0–1). The neighbour-rate input is fixed at zero because the deployed Extended profile masks that unavailable signal.
 
 ---
 
@@ -201,7 +201,7 @@ The master-prompt "shared contract" described a **3-input / 2-output feed-forwar
 
 **File:** `hardware_eval/quantize_model.py` → writes `hardware_eval/quantization_report.json` and `hardware_eval/qmix_seed101_int8.onnx`.
 
-**Method:** ONNX Runtime `quantize_static`, weights `QInt8`, activations `QUInt8`, **Entropy (KL-divergence) calibration** with a custom `MARLCalibrationDataReader` (500 synthetic states). One replica (`seed101`) is quantized; the other two share the same architecture and size.
+**Method:** ONNX Runtime `quantize_static`, weights `QInt8`, activations `QUInt8`, **Entropy (KL-divergence) calibration** with a custom `MARLCalibrationDataReader` (50 recurrent sequences × 10 steps = 500 inputs). One replica (`seed101`) is quantized; the other two share the same architecture and size. Fidelity testing uses 100 independent 20-step sequences and lets the float and int8 models carry their own hidden states, so recurrent error can accumulate rather than being reset at every sample.
 
 **Guards added:** refuses to write the int8 file over the float input path; hard-errors if `onnxruntime.quantization` is missing or the conversion fails (never silently scores the float model as "int8"); counts the external `.data` weight file in size figures.
 
@@ -210,15 +210,17 @@ The master-prompt "shared contract" described a **3-input / 2-output feed-forwar
 | Metric | Value |
 | :--- | :---: |
 | Quantization method | Static PTQ, KL-divergence / Entropy calibration |
-| Test states evaluated | 2,000 |
+| Test inputs evaluated | 2,000 (100 recurrent sequences × 20 steps) |
 | float32 file size | 116.92 KB |
-| int8 file size | 52.07 KB |
+| int8 file size | 52.06 KB |
 | **Compression ratio** | **2.25×** |
-| mean \|ΔQ\| (float vs int8) | 0.00549 |
-| max \|ΔQ\| | 0.15449 |
-| **Action concordance** | **99.5%** |
+| mean \|ΔQ\| (float vs int8) | 0.007478 |
+| max \|ΔQ\| | 0.131009 |
+| mean hidden-state absolute error | 0.007148 |
+| max hidden-state absolute error | 0.085905 |
+| **Action concordance** | **99.7%** |
 
-**Reading:** across 2,000 realistic states the int8 model chose the same action as the float model **99.5%** of the time, with a mean Q-value error of ~0.005 — essentially no loss of decision quality. (The earlier "int8 file is bigger than float32" anomaly was an artifact of the tiny single-file `refined` model and **no longer applies** to the Extended model.)
+**Reading:** across 2,000 synthetic recurrent inputs the int8 model chose the same action as the float model **99.7%** of the time. The error figures are small on this synthetic host test, including after each model carries its own hidden state. This supports numerical fidelity for one replica only; it does not prove task-return equivalence or target-device compatibility. (The earlier "int8 file is bigger than float32" anomaly was an artifact of the tiny single-file `refined` model and **no longer applies** to the Extended model.)
 
 **Presentation tip:** open `qmix_seed101_int8.onnx` at [netron.app](https://netron.app) to show the injected `QuantizeLinear` / `DequantizeLinear` nodes — visual proof the static quantization graph was built.
 

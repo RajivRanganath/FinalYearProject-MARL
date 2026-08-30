@@ -12,9 +12,14 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from typing import Any, Dict, List
 
 import pandas as pd
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from deployment.evaluate_all import evaluate_episode
 from deployment.evaluate_training_v3 import (
@@ -32,7 +37,6 @@ from deployment.evaluate_training_v3 import (
 from deployment.split_lock import FinalSplitLock, atomic_dataframe_csv
 
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
 RESULT_ROOT = ROOT_DIR / "results" / "current_confirmation"
 PREREGISTRATION = RESULT_ROOT / "PREREGISTRATION.json"
 SELECTION_SEEDS = tuple(range(61_001, 61_021))

@@ -143,8 +143,10 @@ def config_digest(scenario: str, regime: str) -> str:
         "sample_feasibility": "battery >= sample + sleep + proxy-monitor same-step costs",
         "reward_weights": shared_config.REWARD_WEIGHTS,
         "regime_config": shared_config.REGIMES[regime],
+        # as_posix() keeps the digest identical on Windows and POSIX; str() would
+        # bake OS-specific path separators into the hashed payload.
         "environment_source_sha256": {
-            str(path.relative_to(ROOT_DIR)): hashlib.sha256(path.read_bytes()).hexdigest()
+            path.relative_to(ROOT_DIR).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in source_files
         },
     }

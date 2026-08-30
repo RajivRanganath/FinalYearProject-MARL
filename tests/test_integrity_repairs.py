@@ -145,6 +145,39 @@ def test_invalidated_v4_cannot_consume_untouched_final_split(tmp_path, monkeypat
         evaluator.evaluate("final")
 
 
+def test_drift_probe_legacy_arm_reverts_both_feasibility_surfaces(monkeypatch):
+    """The legacy arm of the drift probe must revert the mask AND the execution gate.
+
+    ``single_agent_env`` reads ``sample_step_energy_cost`` in two places: the
+    action mask (whether SAMPLE is offered) and ``step`` (whether a requested
+    SAMPLE executes). An earlier version of ``measure_environment_drift`` patched
+    only the mask, so in the disagreement band the legacy arm requested SAMPLE
+    and was then rejected instead of executing as the true pre-repair code would
+    have -- the reported delta collapsed to a rejection-penalty artefact.
+    """
+    from deployment import measure_environment_drift as drift
+    from environment.energy_model import EnergyModel
+    from environment.single_agent_env import SingleAgentSensorEnv
+
+    model = EnergyModel()
+    band_battery = model.sample_energy_cost + 0.5 * (
+        model.sample_step_energy_cost - model.sample_energy_cost
+    )
+    assert model.sample_energy_cost <= band_battery < model.sample_step_energy_cost
+
+    monkeypatch.setattr(
+        EnergyModel, "sample_step_energy_cost", drift._LEGACY_STEP_COST
+    )
+    env = SingleAgentSensorEnv(scenario="volatile", seed=0)
+    env.reset(seed=0)
+    env.battery = band_battery
+
+    assert env.get_action_mask()[shared_config.ACTION_SAMPLE] == 1
+    _, _, _, _, info = env.step(shared_config.ACTION_SAMPLE)
+    assert info["sample_executed"] is True
+    assert info["sample_rejected"] is False
+
+
 def test_config_digest_tracks_environment_source_changes(tmp_path, monkeypatch):
     """The gate digest must move when environment behavior moves.
 

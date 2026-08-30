@@ -38,6 +38,7 @@ def run_policy_benchmark(policy_type: str, scenario: str, seed: int = shared_con
     """
     env = IoTSensorEnv(scenario=scenario, seed=seed)
     obs_dict, info_dict = env.reset(seed=seed)
+    rng = np.random.RandomState(seed)  # local stream so "random" is reproducible
 
     total_team_reward = 0.0
     all_battery_levels = []
@@ -57,7 +58,7 @@ def run_policy_benchmark(policy_type: str, scenario: str, seed: int = shared_con
         # Determine action for each agent according to baseline policy logic
         for agent_id in env.possible_agents:
             if policy_type == "random":
-                actions[agent_id] = np.random.choice([shared_config.ACTION_SLEEP, shared_config.ACTION_SAMPLE])
+                actions[agent_id] = rng.choice([shared_config.ACTION_SLEEP, shared_config.ACTION_SAMPLE])
             elif policy_type == "fixed_interval":
                 # Sample every N steps (N = BASELINE_FIXED_INTERVAL_N = 12)
                 N = shared_config.BASELINE_FIXED_INTERVAL_N
@@ -92,7 +93,7 @@ def run_policy_benchmark(policy_type: str, scenario: str, seed: int = shared_con
             if info["action_executed"] == shared_config.ACTION_SAMPLE and not info["sample_rejected"]:
                 total_successful_samples += 1
                 executed_samplers_in_step += 1
-                total_co_sampling_events += info["simultaneous_co_samplers"]
+                total_co_sampling_events += info["neighbor_co_samplers"]
 
         if executed_samplers_in_step >= 2:
             overlapping_sample_steps += 1

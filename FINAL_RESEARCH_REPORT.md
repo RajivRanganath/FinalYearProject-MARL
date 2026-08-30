@@ -81,12 +81,12 @@ The historical same-rate selection calculation improved by 1.44 and the environm
 
 Two source repairs postdate every run and every evaluation in this repository, so the committed source does not bit-exactly regenerate the committed numbers. The larger repair changes SAMPLE feasibility from `battery >= sample_energy_cost` to `battery >= sample_energy_cost + sleep_energy_cost + proxy_monitor_energy_cost`, because the previous rule admitted a sample without accounting for the unavoidable same-step sleep and proxy-monitor draw. It governs the action mask for every agent in every run.
 
-The gap is measured rather than assumed. The probe replays the real environment under both rules on the same 30 held-out seeds, using the policy that saturates the battery floor and therefore bounds how far the rules can diverge.
+The gap is measured rather than assumed. The probe replays the real environment under both rules on the same 30 held-out seeds, using the policy that saturates the battery floor and therefore bounds how far the rules can diverge. (The legacy arm reverts the shared `EnergyModel.sample_step_energy_cost` cost so both the action mask and the `step` execution gate use the pre-repair threshold; an earlier version of the probe reverted only the mask and reported independent +0.1833 / max 1.0, coordinated -0.0666 / max 4.198.)
 
 | Regime | Mean reward delta | Max abs delta | Seeds differing | Agent-steps in disagreement band |
 |---|---:|---:|---:|---:|
-| independent | +0.1833 | 1.0000 | 10/30 | 11/34560 (0.032%) |
-| coordinated | -0.0666 | 4.1980 | 7/30 | 7/34560 (0.020%) |
+| independent | -0.2349 | 3.5000 | 8/30 | 11/34560 (0.032%) |
+| coordinated | -0.3128 | 8.1423 | 7/30 | 8/34560 (0.023%) |
 
 The two rules can only disagree while the battery sits inside a band 0.017% of capacity wide. Against a headline Extended-versus-Improved effect of 27.67 reward units with a bootstrap interval of [23.27, 32.31], no reported comparison changes sign or loses significance. The results are therefore disclosed rather than invalidated.
 

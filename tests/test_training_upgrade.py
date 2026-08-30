@@ -35,6 +35,10 @@ from deployment.evaluate_training_v3 import (
     VotingEnsemblePolicy,
     _promotion_decision,
 )
+from deployment.evaluate_current_confirmation import (
+    FINAL_SEEDS as CURRENT_CONFIRMATION_FINAL_SEEDS,
+    SELECTION_SEEDS as CURRENT_CONFIRMATION_SELECTION_SEEDS,
+)
 
 
 def test_improved_profile_is_explicit_and_preserves_reward_contract():
@@ -86,10 +90,14 @@ def test_v2_selection_and_test_splits_are_disjoint():
         set(V3_FINAL_SEEDS),
         set(REFINED_SELECTION_SEEDS),
         set(REFINED_FINAL_SEEDS),
+        set(CURRENT_CONFIRMATION_SELECTION_SEEDS),
+        set(CURRENT_CONFIRMATION_FINAL_SEEDS),
     ]
     for index, first in enumerate(splits):
         for second in splits[index + 1 :]:
             assert first.isdisjoint(second)
+    # Every declared split must be wholly distinct: no seed may appear in two.
+    assert sum(len(part) for part in splits) == len(set().union(*splits))
 
 
 def test_wrapper_masks_neighbor_signal_in_observation_and_state():

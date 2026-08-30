@@ -27,16 +27,23 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.append(str(ROOT_DIR))
 
 import shared_config
+from environment.energy_model import EnergyModel
 from environment.multi_agent_env import MultiAgentSensorEnv
-from environment.single_agent_env import SingleAgentSensorEnv
 
-REPAIRED_MASK = SingleAgentSensorEnv.get_action_mask
+# The repair changed one number that BOTH surfaces of the feasibility rule read:
+# ``get_action_mask`` (whether SAMPLE is offered) and ``step`` (whether a
+# requested SAMPLE executes) each test ``battery >= sample_step_energy_cost``.
+# Patching only the mask leaves ``step`` on the repaired threshold, so the
+# "legacy" arm would reject samples the true pre-repair code executed and the
+# measured delta collapses to a rejection-penalty artefact.  Revert the single
+# shared cost property instead so the whole legacy rule moves together.
+REPAIRED_STEP_COST = EnergyModel.sample_step_energy_cost
+_LEGACY_STEP_COST = property(lambda self: self.sample_energy_cost)
 
-
-def _legacy_mask(self: SingleAgentSensorEnv) -> np.ndarray:
-    """The pre-repair rule: ignore the same-step background draw."""
-    can_sample = int(self.battery >= self.energy_model.sample_energy_cost)
-    return np.array([1, can_sample], dtype=np.int8)
+# True (repaired) feasibility thresholds, captured before any monkeypatch so the
+# disagreement-band accounting stays fixed while the legacy arm is patched.
+_BAND_LOW = EnergyModel().sample_energy_cost
+_BAND_HIGH = EnergyModel().sample_step_energy_cost
 
 
 def _rollout(seed: int, regime: str) -> tuple[float, int]:
@@ -49,9 +56,7 @@ def _rollout(seed: int, regime: str) -> tuple[float, int]:
         available = env.get_avail_actions()
         for agent_id in env.agent_ids:
             agent = env.agents[agent_id]
-            low = agent.energy_model.sample_energy_cost
-            high = agent.energy_model.sample_step_energy_cost
-            if low <= agent.battery < high:
+            if _BAND_LOW <= agent.battery < _BAND_HIGH:
                 band_hits += 1
         actions = {
             agent_id: (
@@ -72,9 +77,9 @@ def _measure(regime: str, seeds: List[int]) -> Dict[str, Any]:
     repaired: List[float] = []
     band_hits = 0
     for seed in seeds:
-        SingleAgentSensorEnv.get_action_mask = _legacy_mask
+        EnergyModel.sample_step_energy_cost = _LEGACY_STEP_COST
         legacy_reward, hits = _rollout(seed, regime)
-        SingleAgentSensorEnv.get_action_mask = REPAIRED_MASK
+        EnergyModel.sample_step_energy_cost = REPAIRED_STEP_COST
         repaired_reward, _ = _rollout(seed, regime)
         legacy.append(legacy_reward)
         repaired.append(repaired_reward)
@@ -97,8 +102,6 @@ def _measure(regime: str, seeds: List[int]) -> Dict[str, Any]:
 
 def measure() -> Path:
     try:
-        from environment.energy_model import EnergyModel
-
         model = EnergyModel()
         seeds = list(shared_config.TEST_SEEDS)
         payload = {
@@ -117,7 +120,7 @@ def measure() -> Path:
             "regimes": [_measure(regime, seeds) for regime in ("independent", "coordinated")],
         }
     finally:
-        SingleAgentSensorEnv.get_action_mask = REPAIRED_MASK
+        EnergyModel.sample_step_energy_cost = REPAIRED_STEP_COST
 
     output = ROOT_DIR / "results" / "environment_drift_impact.json"
     output.parent.mkdir(parents=True, exist_ok=True)

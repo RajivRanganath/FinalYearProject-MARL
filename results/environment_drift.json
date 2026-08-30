@@ -17,13 +17,14 @@
       "measured_impact_headline": {
         "probe_policy": "request SAMPLE whenever the mask allows it (upper bound on disagreement)",
         "disagreement_band_width_normalized_battery": 0.00017,
-        "independent_mean_reward_delta": 0.1833333333333333,
-        "independent_max_abs_reward_delta": 1.0,
-        "coordinated_mean_reward_delta": -0.0666,
-        "coordinated_max_abs_reward_delta": 4.198,
-        "agent_step_fraction_inside_band": "0.02% to 0.03%"
+        "independent_mean_reward_delta": -0.2349,
+        "independent_max_abs_reward_delta": 3.5,
+        "coordinated_mean_reward_delta": -0.3128,
+        "coordinated_max_abs_reward_delta": 8.142,
+        "agent_step_fraction_inside_band": "0.02% to 0.03%",
+        "correction_note": "2026-08-31 audit: deployment/measure_environment_drift.py previously reverted only get_action_mask for the legacy arm while single_agent_env.step kept the repaired sample_step_energy_cost gate, so band steps were charged a rejection penalty instead of executing as the true pre-repair code would have. The script now reverts the shared EnergyModel.sample_step_energy_cost property so both surfaces move together; the headline figures above are the regenerated values. The prior record read independent +0.1833 / max 1.0, coordinated -0.0666 / max 4.198."
       },
-      "interpretation": "The two rules can only disagree while the battery sits inside a 0.017%-wide band. Under the policy that saturates that band, the mean per-episode reward moves by less than 0.2 units and the worst single seed by 4.2 units, against a headline Extended-versus-Improved effect of 27.67 units with a bootstrap interval of [23.27, 32.31]. No reported comparison changes sign or loses significance. The results are therefore disclosed, not invalidated."
+      "interpretation": "The two rules can only disagree while the battery sits inside a 0.017%-wide band. Under the policy that saturates that band, the mean per-episode reward moves by about 0.23 (independent) to 0.31 (coordinated) units and the worst single seed by 8.14 units, against a headline Extended-versus-Improved effect of 27.67 units with a bootstrap interval of [23.27, 32.31]. No reported comparison changes sign or loses significance. The results are therefore disclosed, not invalidated."
     },
     {
       "id": "resumed_learner_synchronises_target_mixer",

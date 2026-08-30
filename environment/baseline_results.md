@@ -25,29 +25,27 @@ This document provides baseline benchmarks for **Module B (MARL Training)** and 
 
 | Policy | Team Reward | Avg Battery | Rejections | Missed Events | Overlap Steps | Energy Util Rate |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `qmix_trained` | **17.82** | 0.9262 | 0 | 46 | 0 | 0.0% |
-| `fixed_interval` | **-26.78** | 0.8244 | 0 | 42 | 24 | 8.3% |
-| `rule_based` | **-238.70** | 0.4053 | 0 | 26 | 146 | 48.9% |
-| `random` | **-101.90** | 0.4563 | 183 | 25 | 128 | 34.1% |
+| `random` | **-146.74** | 0.4595 | 183 | 20 | 139 | 34.0% |
+| `fixed_interval` | **-49.94** | 0.8050 | 0 | 28 | 24 | 8.3% |
+| `rule_based` | **-79.75** | 0.4105 | 0 | 20 | 144 | 48.5% |
 
 ### Volatile Scenario (High Volatility, Stochastic Weather & Spikes)
 
 | Policy | Team Reward | Avg Battery | Rejections | Missed Events | Overlap Steps | Energy Util Rate |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `qmix_trained` | **-21.11** | 0.9275 | 0 | 92 | 0 | 0.0% |
-| `fixed_interval` | **-60.38** | 0.8282 | 0 | 86 | 24 | 8.3% |
-| `rule_based` | **-231.60** | 0.4124 | 0 | 47 | 150 | 49.8% |
-| `random` | **-102.70** | 0.4712 | 184 | 52 | 142 | 35.6% |
+| `random` | **-201.74** | 0.4541 | 183 | 146 | 139 | 34.0% |
+| `fixed_interval` | **-293.94** | 0.8045 | 0 | 208 | 24 | 8.3% |
+| `rule_based` | **-12.10** | 0.3958 | 0 | 111 | 145 | 48.4% |
 
 ---
 
 ## 3. Plain-English Analysis & Policy Interpretation
 
 ### Stable Scenario Analysis
-In the stable low-volatility scenario, the **Trained QMIX Policy** achieved the highest overall team reward (17.82), significantly outperforming the static baselines. However, this high reward was achieved by learning a degenerate "always sleep" policy (0.0% energy utilization, 0 overlap steps). Because the environment penalizes redundant low-entropy sampling heavily, the network learned that conserving battery and collecting the small +0.05 drip reward for resting is mathematically superior to paying the energy cost to sample the sparse high-entropy events. The **Fixed-Interval Policy ($N=12$)** achieved the next best reward (-26.78) by sampling conservatively. The **Rule-Based Policy** performed worst overall (-238.70 team reward) because sampling aggressively whenever battery is above 20% causes high energy utilization (48.9%) on boring low-entropy data.
+In the stable low-volatility scenario, the **Fixed-Interval Policy ($N=12$)** achieved the best overall team reward (-49.94) and zero energy rejections. Because it samples conservatively once per hour (8.3% energy utilization), it preserves a high average battery level (80.5%) while suffering minimal co-sampling overlap (24 steps). The **Rule-Based Policy** performed worst overall (-79.75 team reward) because sampling aggressively whenever battery is above 20% causes high energy utilization (48.5%) on boring low-entropy data, incurring severe wasted energy penalties and heavy overlapping samples (144 steps). The **Random Policy** fell in between (-146.74), suffering 183 energy rejections because it randomly requests samples when battery is depleted.
 
 ### Volatile Scenario Analysis
-In the volatile high-spikes scenario, the **Trained QMIX Policy** again secured the best team reward (-21.11) by maintaining the conservative always-sleep strategy. The **Fixed-Interval Policy** performed second best (-60.38 team reward). The **Rule-Based Policy** achieved the lowest missed event count (47 missed events) by sampling constantly whenever energy was available, but paid a massive penalty in wasted energy and redundant co-sampling (150 overlap steps), yielding the worst team reward (-231.60).
+In the volatile high-spikes scenario, the **Fixed-Interval Policy** again performed best relative to unlearned baselines (-293.94 team reward) due to its disciplined energy conservation, though its missed event count increased from 28 to 208 due to higher event frequency. The **Rule-Based Policy** achieved the lowest missed event count (111 missed events vs 146 for random and 208 for fixed-interval) by sampling constantly whenever energy was available, but paid a massive penalty in wasted energy and redundant co-sampling (145 overlap steps), yielding the worst team reward (-12.10). The **Random Policy** performed poorly (-201.74) due to 183 energy causality rejections.
 
-### Conclusion for MARL Training (Module B Target)
-The final trained MARL policies (QMIX) demonstrated a classic reinforcement learning phenomenon: finding a mathematical loophole in the reward function. By always sleeping, QMIX minimized energy waste and overlap penalties perfectly, achieving the highest `Team Reward` across all scenarios despite missing the sparse high-entropy events. This highlights a critical finding: to incentivize active selective sampling in deployment, the positive reward for capturing high-entropy events (+1.0) must heavily outweigh the constant positive drip for resting (+0.05) over long time horizons.
+### Conclusion for MARL Training (Module B Question)
+These legacy baselines expose an energy-information trade-off; they do not establish that MARL must outperform them. The final causal benchmark tests learned policies against stronger event-proxy heuristics in separate independent and coordinated regimes and retains a heuristic win when observed.

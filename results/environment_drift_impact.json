@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-08-19T22:20:21.902768+00:00",
+  "created_at_utc": "2026-08-30T19:54:37.442816+00:00",
   "probe_policy": "request SAMPLE whenever the action mask allows it",
   "why_this_policy": "It saturates the battery floor, so it is an upper bound on how often the legacy and repaired feasibility rules can disagree. Learned policies sample far less often and therefore drift less.",
   "legacy_rule": "battery >= sample_energy_cost",
@@ -45,10 +45,10 @@
       "episode_agent_steps": 34560,
       "agent_steps_inside_disagreement_band": 11,
       "disagreement_band_fraction": 0.00031828703703703706,
-      "mean_reward_delta_repaired_minus_legacy": 0.18333333333333426,
-      "max_abs_reward_delta": 1.0000000000000142,
-      "seeds_with_any_difference": 10,
-      "legacy_mean_reward": -26.375933333333357,
+      "mean_reward_delta_repaired_minus_legacy": -0.234900000000001,
+      "max_abs_reward_delta": 3.500000000000039,
+      "seeds_with_any_difference": 8,
+      "legacy_mean_reward": -25.957700000000024,
       "repaired_mean_reward": -26.192600000000024
     },
     {
@@ -86,12 +86,12 @@
         1030
       ],
       "episode_agent_steps": 34560,
-      "agent_steps_inside_disagreement_band": 7,
-      "disagreement_band_fraction": 0.0002025462962962963,
-      "mean_reward_delta_repaired_minus_legacy": -0.06659999999999969,
-      "max_abs_reward_delta": 4.198000000000036,
+      "agent_steps_inside_disagreement_band": 8,
+      "disagreement_band_fraction": 0.0002314814814814815,
+      "mean_reward_delta_repaired_minus_legacy": -0.31284444444444354,
+      "max_abs_reward_delta": 8.142333333333397,
       "seeds_with_any_difference": 7,
-      "legacy_mean_reward": -196.10602222222232,
+      "legacy_mean_reward": -195.85977777777788,
       "repaired_mean_reward": -196.17262222222234
     }
   ]

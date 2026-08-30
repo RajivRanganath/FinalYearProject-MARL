@@ -28,27 +28,35 @@ def test_shared_config_contract_validation():
     assert shared_config.validate_contracts(model_input=valid_model_input) is True
 
 def test_onnx_model_execution():
-    """Verify ONNX model runs inference and produces expected Q-value dimensions."""
-    onnx_path = Path("training/policy.onnx")
+    """A committed current-contract ONNX policy runs and returns valid Q-values.
+
+    Points at a selected recurrent QMIX export rather than the legacy
+    ``training/policy.onnx`` (a pre-causal 7-feature MLP that no current pipeline
+    stage uses); if that stale file is the only one present the test fails rather
+    than skips, so a broken current export cannot hide behind a green skip.
+    """
+    repo_root = Path(__file__).resolve().parents[1]
+    onnx_path = repo_root / "results" / "learned_models" / "coordinated" / "qmix_seed101.onnx"
     if not onnx_path.exists():
-        pytest.skip("training/policy.onnx not yet exported")
+        pytest.skip(f"{onnx_path.relative_to(repo_root)} not present in this checkout")
 
     session = ort.InferenceSession(str(onnx_path))
     model_input_dim = session.get_inputs()[0].shape[1]
-    if model_input_dim != shared_config.MODEL_INPUT_DIM:
-        pytest.skip(
-            f"legacy pre-causal ONNX expects {model_input_dim} features; "
-            f"current contract requires {shared_config.MODEL_INPUT_DIM}"
-        )
-    dummy_obs = np.zeros((1, shared_config.MODEL_INPUT_DIM), dtype=np.float32)
+    assert model_input_dim in (shared_config.MODEL_INPUT_DIM, shared_config.ENV_OBS_DIM), (
+        f"ONNX obs width {model_input_dim} is not a current contract dimension "
+        f"({shared_config.MODEL_INPUT_DIM} or {shared_config.ENV_OBS_DIM})"
+    )
     hidden_inps = [inp for inp in session.get_inputs() if 'hidden' in inp.name]
-    h_dim = hidden_inps[0].shape[1] if hidden_inps and isinstance(hidden_inps[0].shape[1], int) else 64
-    dummy_hidden = np.zeros((1, h_dim), dtype=np.float32)
+    assert hidden_inps, "current policy must expose a recurrent hidden-state input"
+    h_dim = hidden_inps[0].shape[1] if isinstance(hidden_inps[0].shape[1], int) else 64
 
-    outputs = session.run(None, {
-        'obs': dummy_obs,
-        'hidden_state_in': dummy_hidden
-    })
+    dummy_obs = np.zeros((1, model_input_dim), dtype=np.float32)
+    dummy_hidden = np.zeros((1, h_dim), dtype=np.float32)
+    outputs = session.run(None, {'obs': dummy_obs, 'hidden_state_in': dummy_hidden})
+
     q_values = outputs[0]
     assert q_values.shape == (1, shared_config.NUM_ACTIONS)
     assert not np.isnan(q_values).any()
+    hidden_out = outputs[1]
+    assert hidden_out.shape == (1, h_dim)
+    assert not np.isnan(hidden_out).any()

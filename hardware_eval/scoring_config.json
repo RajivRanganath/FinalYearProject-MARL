@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "title": "Phase 7 Weighted Scoring Configuration - Module C TinyML Hardware Evaluation",
+    "description": "Configurable criteria weights and reference targets for rank_devices.py. Edit weights here as a team; the ranking engine reads this file and never hardcodes the rubric.",
+    "version": "1.0",
+    "date": "2026-08-30",
+    "spec_source": "module_c_hardware_eval_prompt.md, Phase 7 (Weighted Scoring Rubric)"
+  },
+  "weights": {
+    "energy_fit": 0.40,
+    "memory_fit": 0.30,
+    "latency": 0.20,
+    "cost_and_toolchain": 0.10
+  },
+  "latency_realtime_target_ms": 100.0,
+  "latency_scoring_note": "Score is 100 at 0 ms, 50 at the real-time target, and 0 at twice the target. Piecewise-linear so being well under 100 ms is rewarded but any sub-target device still passes comfortably.",
+  "harvesting_budget": {
+    "source": "environment/energy_model.py :: PhysicalEnergyProfile (coordinated with Module A)",
+    "nominal_peak_harvest_power_mw": 50.0,
+    "timestep_seconds": 300,
+    "simulation_battery_capacity_joules": 100.0,
+    "ideal_peak_harvest_energy_per_timestep_joules": 15.0,
+    "normalized_max_harvest_rate": 0.08,
+    "effective_peak_harvest_energy_per_timestep_joules": 8.0,
+    "note": "One MARL decision is taken per 300 s timestep. effective_peak_harvest_energy_per_timestep_joules = normalized_max_harvest_rate * simulation_battery_capacity_joules is the per-decision solar budget the inference energy is measured against."
+  },
+  "toolchain_maturity_scores": {
+    "strong": 100.0,
+    "moderate": 70.0,
+    "experimental": 40.0,
+    "_default": 50.0
+  },
+  "cost_and_toolchain_blend": {
+    "unit_cost": 0.5,
+    "toolchain_maturity": 0.5
+  }
+}

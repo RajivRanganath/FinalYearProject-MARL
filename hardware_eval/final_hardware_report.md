@@ -7,12 +7,16 @@
 
 This is a provisional ranking under explicit analytical assumptions for the three-replica v3 ensemble. It must not be read as proof that the recurrent graph is supported or deployable on any listed device.
 
-| Rank | Candidate Device | Composite Score (0–100) | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **#1** | **Espressif ESP32-WROOM-32** | **76.76** | 1.251 ms | 660.53 µJ | $3.50 | Balanced choice: low unit cost ($3.50), 240 MHz with ESP-NN int8 SIMD, 520 KB SRAM, and native Wi-Fi/BLE. |
-| **#2** | **Bharat Pi Node (ESP32 Silicon Core)** | **67.36** | 1.251 ms | 701.81 µJ | $14.00 | Identical ESP32 silicon performance with turnkey prototyping peripherals, suitable for rapid pilot deployment at moderate cost ($14.00). |
-| **#3** | **Arduino Nano 33 BLE Sense (Nordic nRF52840)** | **56.03** | 2.346 ms | 116.13 µJ | $31.00 | Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). |
-| **#4** | **Raspberry Pi Pico (RP2040)** | **38.62** | 6.773 ms | 447.02 µJ | $4.00 | Low cost ($4.00) and dual-core Cortex-M0+, but penalised by no native int8 SIMD, 390 µA sleep current, and no integrated radio on the base board. |
+**Phase 7 rubric** (from `hardware_eval/scoring_config.json`): Energy fit 40% · Memory fit 30% · Latency 20% · Cost + toolchain 10%. Latency is scored against a 100 ms real-time target; energy fit is measured against Module A's per-decision solar budget of 8 J. Any device failing the Phase 4 memory check is disqualified before ranking.
+
+| Rank | Candidate Device | Composite (0–100) | Energy fit | Memory fit | Latency | Cost + toolchain | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **#1** | **Arduino Nano 33 BLE Sense (Nordic nRF52840)** | **92.52** | 100.0 | 92.5 | 98.8 | 50.0 | 2.346 ms | 116.13 µJ | $31.00 | Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). |
+| **#2** | **Raspberry Pi Pico (RP2040)** | **72.95** | 43.5 | 92.7 | 96.6 | 84.1 | 6.773 ms | 447.02 µJ | $4.00 | Low cost ($4.00) and dual-core Cortex-M0+, but penalised by no native int8 SIMD, 390 µA sleep current, and no integrated radio on the base board. |
+| **#3** | **Espressif ESP32-WROOM-32** | **61.59** | 7.0 | 96.3 | 99.4 | 100.0 | 1.251 ms | 660.53 µJ | $3.50 | Balanced choice: low unit cost ($3.50), 240 MHz with ESP-NN int8 SIMD, 520 KB SRAM, and native Wi-Fi/BLE. |
+| **#4** | **Bharat Pi Node (ESP32 Silicon Core)** | **56.86** | 0.0 | 96.3 | 99.4 | 80.9 | 1.251 ms | 701.81 µJ | $14.00 | Identical ESP32 silicon performance with turnkey prototyping peripherals, suitable for rapid pilot deployment at moderate cost ($14.00). |
+
+**Top recommendation: Arduino Nano 33 BLE Sense (Nordic nRF52840)** (composite 92.52). Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). This is an analytical estimate for a panel to scrutinise, not a validated deployment result.
 
 ---
 

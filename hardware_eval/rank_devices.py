@@ -2,12 +2,17 @@
 Multi-Criteria Microcontroller Ranking Engine & Report Generator
 Module C — TinyML Hardware Evaluation
 
-Applies a structured weighted decision matrix across candidate microcontrollers:
-- Energy Efficiency (25%)
-- Inference Latency (20%)
-- SRAM Headroom (20%)
-- Unit Hardware Cost (20%)
-- TinyML Framework & Wireless Ecosystem Maturity (15%)
+Applies the Phase 7 weighted decision matrix across candidate microcontrollers.
+Criteria and weights are read from ``hardware_eval/scoring_config.json`` (spec
+default: Energy fit 40 / Memory fit 30 / Latency 20 / Cost + toolchain 10):
+
+- Energy fit    — estimated energy per inference vs. Module A's solar harvesting budget
+- Memory fit    — SRAM headroom for the quantized model + TFLM runtime
+- Latency       — nominal inference time vs. the sub-100 ms real-time target
+- Cost + toolchain maturity — unit cost blended with TFLite Micro support quality
+
+Any device that fails the Phase 4 analytical memory check is automatically
+disqualified and excluded from the ranking, regardless of its other scores.
 """
 
 import sys
@@ -25,106 +30,207 @@ from hardware_eval.latency_estimator import estimate_inference_latencies
 from hardware_eval.energy_estimator import evaluate_hardware_energy
 from hardware_eval.model_analysis import analyze_marl_policy
 
-# Sourced Scoring Weights
-WEIGHTS = {
-    "energy_score": 0.25,
-    "latency_score": 0.20,
-    "memory_score": 0.20,
-    "cost_score": 0.20,
-    "ecosystem_score": 0.15
+SCORING_CONFIG_PATH = "hardware_eval/scoring_config.json"
+
+# Spec defaults (module_c_hardware_eval_prompt.md, Phase 7). Used only if the
+# config file is missing so the pipeline still runs; edit the JSON, not this.
+_DEFAULT_SCORING_CONFIG = {
+    "weights": {
+        "energy_fit": 0.40,
+        "memory_fit": 0.30,
+        "latency": 0.20,
+        "cost_and_toolchain": 0.10,
+    },
+    "latency_realtime_target_ms": 100.0,
+    "harvesting_budget": {
+        "effective_peak_harvest_energy_per_timestep_joules": 8.0,
+    },
+    "toolchain_maturity_scores": {
+        "strong": 100.0,
+        "moderate": 70.0,
+        "experimental": 40.0,
+        "_default": 50.0,
+    },
+    "cost_and_toolchain_blend": {
+        "unit_cost": 0.5,
+        "toolchain_maturity": 0.5,
+    },
 }
 
-def rank_microcontrollers(specs_path: str = "hardware_eval/device_specs.json") -> List[Dict[str, Any]]:
+
+def load_scoring_config(config_path: str = SCORING_CONFIG_PATH) -> Dict[str, Any]:
+    """Load the Phase 7 rubric from JSON, falling back to the spec defaults."""
+    path = Path(config_path)
+    if not path.exists():
+        print(f"Warning: {config_path} not found; using built-in Phase 7 spec defaults.")
+        return json.loads(json.dumps(_DEFAULT_SCORING_CONFIG))
+
+    with open(path, "r", encoding="utf-8") as f:
+        cfg = json.load(f)
+
+    weights = cfg.get("weights", {})
+    weight_sum = sum(weights.values())
+    if abs(weight_sum - 1.0) > 1e-6:
+        raise ValueError(
+            f"Scoring weights in {config_path} must sum to 1.0 (got {weight_sum:.4f}). "
+            "Adjust the four criterion weights."
+        )
+    return cfg
+
+
+def _minmax_lower_is_better(value: float, lo: float, hi: float) -> float:
+    """Map value in [lo, hi] to a 0-100 score where the minimum scores 100."""
+    if hi == lo:
+        return 100.0
+    return 100.0 * (1.0 - (value - lo) / (hi - lo))
+
+
+def _memory_fit_score(headroom_kb: float, available_sram_kb: float) -> float:
+    """Absolute 'how comfortably it fits': free SRAM as a percentage of total.
+
+    Deliberately not a relative min-max across candidates - with only a ~19 KB
+    requirement against 256-520 KB parts, every device fits with huge margin, and
+    a relative scale would exaggerate an immaterial 20 KB gap into a 0-vs-100
+    spread. A device near its SRAM ceiling still scores low here; the hard
+    infeasible case is already handled by the Phase 4 disqualification gate.
     """
-    Ranks candidate microcontrollers using a normalized multi-criteria decision matrix.
+    if available_sram_kb <= 0:
+        return 0.0
+    return max(0.0, min(100.0, 100.0 * headroom_kb / available_sram_kb))
+
+
+def _latency_score(latency_ms: float, target_ms: float) -> float:
+    """Piecewise-linear: 100 at 0 ms, 50 at the real-time target, 0 at 2x target."""
+    if latency_ms <= target_ms:
+        return 100.0 * (1.0 - 0.5 * latency_ms / target_ms)
+    return max(0.0, 50.0 * (2.0 - latency_ms / target_ms))
+
+
+def rank_microcontrollers(
+    specs_path: str = "hardware_eval/device_specs.json",
+    config_path: str = SCORING_CONFIG_PATH,
+) -> List[Dict[str, Any]]:
     """
-    with open(specs_path, "r") as f:
+    Ranks candidate microcontrollers using the configurable Phase 7 rubric.
+
+    Devices that fail the Phase 4 analytical memory check are disqualified: they
+    are scored for transparency but carry ``disqualified = True``, ``rank = None``
+    and are sorted to the end of the returned list.
+    """
+    with open(specs_path, "r", encoding="utf-8") as f:
         db = json.load(f)
 
     devices = db["devices"]
+    cfg = load_scoring_config(config_path)
+    weights = cfg["weights"]
+    target_ms = cfg["latency_realtime_target_ms"]
+    harvest_budget_j = cfg["harvesting_budget"]["effective_peak_harvest_energy_per_timestep_joules"]
+    maturity_scores = cfg["toolchain_maturity_scores"]
+    blend = cfg["cost_and_toolchain_blend"]
+
     mem_report = evaluate_memory_footprint(specs_path)
     lat_report = estimate_inference_latencies(specs_path)
     energy_report = evaluate_hardware_energy(specs_path)
 
-    # Extract raw metrics for normalization
+    # Phase 4 disqualification gate.
+    feasible_keys = [k for k in devices if mem_report[k]["is_feasible"]]
+    if not feasible_keys:
+        print(
+            "CRITICAL: every candidate device fails the Phase 4 analytical memory "
+            "check. No ranking is produced; Module B's network likely needs to "
+            "shrink. Flag to the team (see module_c_hardware_eval_prompt.md)."
+        )
+
+    # Normalisation pools are built from feasible devices only, so a disqualified
+    # device can never stretch or compress the scale used to rank the survivors.
+    pool = feasible_keys if feasible_keys else list(devices.keys())
     energies = {k: energy_report[k]["energy_per_inference_microjoules"] for k in devices}
     latencies = {k: lat_report[k]["estimated_latency_nominal_ms"] for k in devices}
     headrooms = {k: mem_report[k]["sram_headroom_kb"] for k in devices}
     costs = {k: devices[k]["unit_cost_usd"] for k in devices}
 
-    min_energy, max_energy = min(energies.values()), max(energies.values())
-    min_lat, max_lat = min(latencies.values()), max(latencies.values())
-    min_head, max_head = min(headrooms.values()), max(headrooms.values())
-    min_cost, max_cost = min(costs.values()), max(costs.values())
-
-    ecosystem_ratings = {
-        "strong": 100.0,
-        "moderate": 70.0,
-        "experimental": 40.0
-    }
+    e_lo, e_hi = min(energies[k] for k in pool), max(energies[k] for k in pool)
+    c_lo, c_hi = min(costs[k] for k in pool), max(costs[k] for k in pool)
 
     ranked_list = []
 
     for dev_key, dev in devices.items():
-        # Normalized scores (0 to 100, where 100 is best)
-        # Energy (lower is better)
-        s_energy = 100.0 * (1.0 - (energies[dev_key] - min_energy) / max(1e-5, (max_energy - min_energy))) if max_energy != min_energy else 100.0
+        disqualified = not mem_report[dev_key]["is_feasible"]
 
-        # Latency (lower is better)
-        s_latency = 100.0 * (1.0 - (latencies[dev_key] - min_lat) / max(1e-5, (max_lat - min_lat))) if max_lat != min_lat else 100.0
+        # Energy fit (40%): lower energy per inference => better fit within budget.
+        s_energy = _minmax_lower_is_better(energies[dev_key], e_lo, e_hi)
+        energy_j = energies[dev_key] * 1e-6
+        energy_budget_fraction = energy_j / harvest_budget_j if harvest_budget_j else float("nan")
 
-        # SRAM Headroom (higher is better)
-        s_memory = 100.0 * (headrooms[dev_key] - min_head) / max(1e-5, (max_head - min_head)) if max_head != min_head else 100.0
+        # Memory fit (30%): how comfortably the model fits in this device's SRAM.
+        s_memory = _memory_fit_score(
+            headrooms[dev_key], mem_report[dev_key]["available_sram_kb"]
+        )
 
-        # Cost (lower is better)
-        s_cost = 100.0 * (1.0 - (costs[dev_key] - min_cost) / max(1e-5, (max_cost - min_cost))) if max_cost != min_cost else 100.0
+        # Latency (20%): scored against the sub-100 ms real-time target.
+        s_latency = _latency_score(latencies[dev_key], target_ms)
 
-        # Ecosystem maturity
-        eco_base = ecosystem_ratings.get(dev["tflite_micro_support"], 50.0)
-        # Wireless bonus: add 10 if onboard wireless exists
-        has_wireless = ("Wi-Fi" in dev["wireless"] or "Bluetooth" in dev["wireless"])
-        s_ecosystem = min(100.0, eco_base + (10.0 if has_wireless else -20.0))
+        # Cost + toolchain maturity (10%): cheaper + better-supported => better.
+        s_cost = _minmax_lower_is_better(costs[dev_key], c_lo, c_hi)
+        s_toolchain = maturity_scores.get(
+            dev["tflite_micro_support"], maturity_scores.get("_default", 50.0)
+        )
+        s_cost_toolchain = (
+            blend["unit_cost"] * s_cost + blend["toolchain_maturity"] * s_toolchain
+        )
 
         composite_score = (
-            WEIGHTS["energy_score"] * s_energy
-            + WEIGHTS["latency_score"] * s_latency
-            + WEIGHTS["memory_score"] * s_memory
-            + WEIGHTS["cost_score"] * s_cost
-            + WEIGHTS["ecosystem_score"] * s_ecosystem
+            weights["energy_fit"] * s_energy
+            + weights["memory_fit"] * s_memory
+            + weights["latency"] * s_latency
+            + weights["cost_and_toolchain"] * s_cost_toolchain
         )
 
         ranked_list.append({
             "device_key": dev_key,
             "device_name": dev["name"],
             "composite_score": round(composite_score, 2),
+            "disqualified": disqualified,
+            "disqualification_reason": (
+                mem_report[dev_key]["feasibility_notes"] if disqualified else None
+            ),
             "breakdown": {
-                "energy_score": round(s_energy, 1),
+                "energy_fit_score": round(s_energy, 1),
+                "memory_fit_score": round(s_memory, 1),
                 "latency_score": round(s_latency, 1),
-                "memory_score": round(s_memory, 1),
-                "cost_score": round(s_cost, 1),
-                "ecosystem_score": round(s_ecosystem, 1)
+                "cost_and_toolchain_score": round(s_cost_toolchain, 1),
             },
             "raw_metrics": {
-                "nominal_latency_ms": lat_report[dev_key]["estimated_latency_nominal_ms"],
+                "nominal_latency_ms": latencies[dev_key],
                 "energy_per_inference_uj": energies[dev_key],
+                "energy_as_fraction_of_harvest_budget": round(energy_budget_fraction, 6),
                 "sram_headroom_kb": headrooms[dev_key],
                 "unit_cost_usd": costs[dev_key],
-                "tflite_maturity": dev["tflite_micro_support"]
+                "tflite_maturity": dev["tflite_micro_support"],
             },
-            "justification": ""
+            "justification": "",
         })
 
-    # Sort descending by composite score
-    ranked_list.sort(key=lambda x: x["composite_score"], reverse=True)
+    # Feasible devices first (best score first), disqualified devices last.
+    ranked_list.sort(key=lambda x: (x["disqualified"], -x["composite_score"]))
 
-    # Assign ranks and justifications. Numeric claims are interpolated from the
-    # device database so the prose can never drift from device_specs.json.
-    for rank_idx, item in enumerate(ranked_list, start=1):
-        item["rank"] = rank_idx
+    rank_counter = 0
+    for item in ranked_list:
+        if item["disqualified"]:
+            item["rank"] = None
+        else:
+            rank_counter += 1
+            item["rank"] = rank_counter
+
         k = item["device_key"]
         d = devices[k]
         cost = d["unit_cost_usd"]
-        if k == "ESP32":
+        if item["disqualified"]:
+            item["justification"] = (
+                f"Disqualified at Phase 4: {item['disqualification_reason']}. "
+                "Not eligible for recommendation regardless of other scores."
+            )
+        elif k == "ESP32":
             item["justification"] = (
                 f"Balanced choice: low unit cost (${cost:.2f}), {d['clock_speed_mhz']} MHz "
                 f"with ESP-NN int8 SIMD, {d['sram_kb']} KB SRAM, and native Wi-Fi/BLE."
@@ -158,6 +264,13 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
     eng_rep = evaluate_hardware_energy()
     with open("hardware_eval/device_specs.json", "r", encoding="utf-8") as f:
         device_db = json.load(f)["devices"]
+    cfg = load_scoring_config()
+    w = cfg["weights"]
+    target_ms = cfg["latency_realtime_target_ms"]
+    harvest_budget_j = cfg["harvesting_budget"]["effective_peak_harvest_energy_per_timestep_joules"]
+
+    eligible = [r for r in rankings if not r["disqualified"]]
+    disqualified = [r for r in rankings if r["disqualified"]]
 
     md = []
     md.append("# Module C: Analytical TinyML Hardware Estimate (Not Deployment Validation)\n")
@@ -167,12 +280,49 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
 
     md.append("## 1. Provisional Device Scoring Under Stored Assumptions\n\n")
     md.append("This is a provisional ranking under explicit analytical assumptions for the three-replica v3 ensemble. It must not be read as proof that the recurrent graph is supported or deployable on any listed device.\n\n")
+    md.append(
+        "**Phase 7 rubric** (from `hardware_eval/scoring_config.json`): "
+        f"Energy fit {w['energy_fit'] * 100:.0f}% · Memory fit {w['memory_fit'] * 100:.0f}% · "
+        f"Latency {w['latency'] * 100:.0f}% · Cost + toolchain {w['cost_and_toolchain'] * 100:.0f}%. "
+        f"Latency is scored against a {target_ms:.0f} ms real-time target; energy fit is "
+        f"measured against Module A's per-decision solar budget of {harvest_budget_j:.0f} J. "
+        "Any device failing the Phase 4 memory check is disqualified before ranking.\n\n"
+    )
 
-    md.append("| Rank | Candidate Device | Composite Score (0–100) | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |\n")
-    md.append("| :---: | :--- | :---: | :---: | :---: | :---: | :--- |\n")
+    if not eligible:
+        md.append(
+            "> **CRITICAL — no recommendation issued.** Every candidate device fails the "
+            "Phase 4 analytical memory check. Per the Module C brief this most likely means "
+            "Module B's network must be made smaller; raise this with the team before Phase 3.\n\n"
+        )
+
+    md.append("| Rank | Candidate Device | Composite (0–100) | Energy fit | Memory fit | Latency | Cost + toolchain | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |\n")
+    md.append("| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n")
     for r in rankings:
         raw = r["raw_metrics"]
-        md.append(f"| **#{r['rank']}** | **{r['device_name']}** | **{r['composite_score']}** | {raw['nominal_latency_ms']} ms | {raw['energy_per_inference_uj']} µJ | ${raw['unit_cost_usd']:.2f} | {r['justification']} |\n")
+        b = r["breakdown"]
+        rank_label = "DQ" if r["disqualified"] else f"#{r['rank']}"
+        md.append(
+            f"| **{rank_label}** | **{r['device_name']}** | **{r['composite_score']}** | "
+            f"{b['energy_fit_score']} | {b['memory_fit_score']} | {b['latency_score']} | "
+            f"{b['cost_and_toolchain_score']} | {raw['nominal_latency_ms']} ms | "
+            f"{raw['energy_per_inference_uj']} µJ | ${raw['unit_cost_usd']:.2f} | {r['justification']} |\n"
+        )
+
+    if disqualified:
+        md.append("\n**Disqualified (Phase 4 memory gate):** ")
+        md.append(
+            "; ".join(f"{r['device_name']} — {r['disqualification_reason']}" for r in disqualified)
+        )
+        md.append("\n")
+
+    if eligible:
+        top = eligible[0]
+        md.append(
+            f"\n**Top recommendation: {top['device_name']}** (composite {top['composite_score']}). "
+            f"{top['justification']} This is an analytical estimate for a panel to scrutinise, "
+            "not a validated deployment result.\n"
+        )
 
     md.append("\n---\n\n")
     md.append("## 2. Stored Hardware Specifications\n\n")

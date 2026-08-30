@@ -1,0 +1,32 @@
+{
+  "protocol": "current_confirmation_v1",
+  "split": "selection",
+  "environment_seeds": [
+    61001,
+    61002,
+    61003,
+    61004,
+    61005,
+    61006,
+    61007,
+    61008,
+    61009,
+    61010,
+    61011,
+    61012,
+    61013,
+    61014,
+    61015,
+    61016,
+    61017,
+    61018,
+    61019,
+    61020
+  ],
+  "scope": "Fresh current evaluator/environment replication of frozen historical Extended QMIX ONNX policies. This is not current-code retraining and does not validate physical hardware.",
+  "git_sha_before_consumption": "fc495496de912baceec834f78010857ed75a6841",
+  "git_worktree_dirty_before_consumption": false,
+  "state": "STARTED",
+  "created_at_utc": "2026-08-30T19:05:05.447192+00:00",
+  "warning": "Existence means the locked split was exposed; never delete to rerun."
+}

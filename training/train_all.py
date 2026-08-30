@@ -114,6 +114,28 @@ def _sanity_gate(scenario: str, regime: str, supplied: Optional[Dict[str, Any]] 
     return report
 
 
+def _resolve_manifest_artifact_path(value: str) -> Path:
+    """Resolve repo artifacts recorded on this or another operating system.
+
+    Historical manifests contain absolute paths from the machine that trained
+    the model.  Rebase only the well-known ``results/upgrade_experiments`` tail;
+    arbitrary external absolute paths are left untouched and fail normally.
+    """
+    direct = Path(value)
+    if direct.is_absolute() and direct.exists():
+        return direct
+
+    parts = tuple(part for part in value.replace("\\", "/").split("/") if part not in {"", "."})
+    for index in range(len(parts) - 1):
+        if parts[index:index + 2] == ("results", "upgrade_experiments"):
+            relative_parts = parts[index:]
+            if ".." in relative_parts:
+                raise ValueError(f"Unsafe checkpoint path in manifest: {value}")
+            return ROOT_DIR.joinpath(*relative_parts)
+
+    return direct if direct.is_absolute() else ROOT_DIR / direct
+
+
 def _resume_checkpoint_root(
     resume_profile: str,
     regime: str,
@@ -146,9 +168,9 @@ def _resume_checkpoint_root(
             f"Expected exactly one completed {resume_profile}/{regime}/{algorithm}/seed{seed} "
             f"manifest entry, found {len(matches)}"
         )
-    selected = Path(matches[0]["selected_checkpoint"]["checkpoint"])
-    if not selected.is_absolute():
-        selected = ROOT_DIR / selected
+    selected = _resolve_manifest_artifact_path(
+        matches[0]["selected_checkpoint"]["checkpoint"]
+    )
     checkpoint_root = selected.parent
     required = {"agent.th", "opt.th"}
     if algorithm in {"vdn", "qmix"}:
@@ -202,7 +224,7 @@ def _optimizer_learning_rates(checkpoint: Path) -> List[float]:
 
 def _portable_path(path: Path) -> str:
     try:
-        return str(path.resolve().relative_to(ROOT_DIR.resolve()))
+        return path.resolve().relative_to(ROOT_DIR.resolve()).as_posix()
     except ValueError:
         return str(path.resolve())
 
@@ -351,7 +373,7 @@ def run_training_experiment(
         # file modification times.
         "training_source_sha256": _training_source_digest(),
         "resume_profile": resume_profile,
-        "resume_checkpoint_root": str(resume_root) if resume_root else None,
+        "resume_checkpoint_root": _portable_path(resume_root) if resume_root else None,
         "resume_checkpoint_step": resume_step,
         "resume_checkpoint_sha256": (
             {
@@ -435,7 +457,17 @@ def run_training_experiment(
     selected["optimizer_lr_matches_config"] = bool(
         all(np.isclose(value, effective_lr, rtol=0.0, atol=1e-12) for value in selected_lrs)
     )
-    (run_dir / "checkpoint_validation.json").write_text(json.dumps(decisions, indent=2) + "\n")
+    recorded_decisions = [
+        {**decision, "checkpoint": _portable_path(Path(decision["checkpoint"]))}
+        for decision in decisions
+    ]
+    selected_record = {
+        **selected,
+        "checkpoint": _portable_path(selected_path),
+    }
+    (run_dir / "checkpoint_validation.json").write_text(
+        json.dumps(recorded_decisions, indent=2) + "\n"
+    )
     if not selected["optimizer_lr_matches_config"]:
         summary = {
             **config_snapshot,
@@ -446,7 +478,7 @@ def run_training_experiment(
                 f"configured LR {effective_lr}"
             ),
             "run_dir": _portable_path(run_dir),
-            "selected_checkpoint": selected,
+            "selected_checkpoint": selected_record,
         }
         (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         return summary
@@ -457,6 +489,11 @@ def run_training_experiment(
     exported_dir.mkdir(parents=True, exist_ok=True)
     onnx_path = exported_dir / f"{algorithm}_seed{seed}.onnx"
     export_metadata = export_agent_to_onnx(selected["checkpoint"], str(onnx_path))
+    export_record = {
+        **export_metadata,
+        "checkpoint_source": _portable_path(Path(export_metadata["checkpoint_source"])),
+        "output_onnx_path": _portable_path(Path(export_metadata["output_onnx_path"])),
+    }
 
     sacred_run = _new_sacred_run(algorithm, map_name, sacred_before)
     if sacred_run:
@@ -470,10 +507,10 @@ def run_training_experiment(
         "status": "SUCCESS",
         "elapsed_seconds": round(elapsed, 3),
         "run_dir": _portable_path(run_dir),
-        "selected_checkpoint": selected,
-        "all_checkpoint_decisions": str(run_dir / "checkpoint_validation.json"),
-        "onnx": export_metadata,
-        "sacred_run": str(sacred_run) if sacred_run else None,
+        "selected_checkpoint": selected_record,
+        "all_checkpoint_decisions": _portable_path(run_dir / "checkpoint_validation.json"),
+        "onnx": export_record,
+        "sacred_run": _portable_path(sacred_run) if sacred_run else None,
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     return summary

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -169,10 +170,37 @@ def test_noncanonical_export_paths_cannot_overwrite_volatile_full_model():
     assert ablation != canonical
 
 
-def test_resume_resolves_exact_validation_selected_step():
+def test_resume_resolves_foreign_absolute_manifest_path(tmp_path, monkeypatch):
+    import training.train_all as train_module
+
+    relative = (
+        "results/upgrade_experiments/coordinated/qmix/seed103/run/models/"
+        "qmix_seed103_iot_coordinated/289440"
+    )
+    checkpoint = tmp_path / relative
+    checkpoint.mkdir(parents=True)
+    for name in ("agent.th", "mixer.th", "opt.th"):
+        (checkpoint / name).write_bytes(b"test")
+
+    manifest = tmp_path / "results/upgrade_experiments/training_manifest_extended_full.json"
+    manifest.write_text(json.dumps([{
+        "status": "SUCCESS",
+        "profile": "extended",
+        "regime": "coordinated",
+        "scenario": "volatile",
+        "algorithm": "qmix",
+        "seed": 103,
+        "ablation": "full",
+        "selected_checkpoint": {
+            "checkpoint": "C:\\Users\\teammate\\FinalYearProject-MARL\\" + relative.replace("/", "\\"),
+        },
+    }]))
+    monkeypatch.setattr(train_module, "ROOT_DIR", tmp_path)
+
     root, step = _resume_checkpoint_root("extended", "coordinated", "qmix", 103)
     assert step == 289_440
-    assert (root / str(step) / "agent.th").exists()
+    assert root / str(step) == checkpoint
+    assert train_module._portable_path(checkpoint) == relative
 
 
 def test_qlearner_resume_synchronises_target_mixer(tmp_path):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -26,7 +27,11 @@ def _git(*args: str) -> str:
     return result.stdout
 
 
-def write_provenance() -> Path:
+def write_provenance(
+    output: Path | None = None,
+    *,
+    include_current_confirmation: bool = False,
+) -> Path:
     source_patterns = [
         "shared_config.py",
         "environment/*.py",
@@ -73,11 +78,28 @@ def write_provenance() -> Path:
         "results/upgrade_experiments/training_manifest_*.json",
         "results/environment_drift.json",
         "results/environment_drift_impact.json",
+        "results/resume_checkpoint_manifest.json",
+        "hardware_eval/quantization_report.json",
+        "hardware_eval/qmix_seed101_int8.onnx",
+        "hardware_eval/final_hardware_report.md",
         "FINAL_RESEARCH_REPORT.md",
+        "LIMITATIONS.md",
+        "README.md",
+        "module_c_hardware_eval_report.md",
     ]
+    if include_current_confirmation:
+        artifact_patterns.append("results/current_confirmation/**/*")
     artifact_paths = set()
     for pattern in artifact_patterns:
         artifact_paths.update(path for path in ROOT_DIR.glob(pattern) if path.is_file())
+
+    resume_manifest = ROOT_DIR / "results/resume_checkpoint_manifest.json"
+    if resume_manifest.is_file():
+        resume_payload = json.loads(resume_manifest.read_text(encoding="utf-8"))
+        for checkpoint in resume_payload.get("checkpoints", []):
+            checkpoint_root = ROOT_DIR / checkpoint["checkpoint"]
+            for name in checkpoint.get("files", {}):
+                artifact_paths.add(checkpoint_root / name)
 
     status = _git("status", "--porcelain")
     diff = _git("diff", "--binary")
@@ -106,7 +128,9 @@ def write_provenance() -> Path:
             for path in sorted(artifact_paths)
         },
     }
-    output = ROOT_DIR / "results" / "provenance.json"
+    output = output or (ROOT_DIR / "results" / "provenance.json")
+    if not output.is_absolute():
+        output = ROOT_DIR / output
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(payload, indent=2) + "\n")
     print(output)
@@ -114,4 +138,11 @@ def write_provenance() -> Path:
 
 
 if __name__ == "__main__":
-    write_provenance()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path("results/provenance.json"))
+    parser.add_argument("--include-current-confirmation", action="store_true")
+    args = parser.parse_args()
+    write_provenance(
+        args.output,
+        include_current_confirmation=args.include_current_confirmation,
+    )

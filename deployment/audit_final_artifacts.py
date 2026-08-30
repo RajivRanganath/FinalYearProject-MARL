@@ -214,10 +214,19 @@ def audit() -> Path:
     figures = sorted((ROOT_DIR / "results" / "figures").glob("[0-9][0-9]_*.png"))
     check("thirteen_final_figures", len(figures) == 13, [path.name for path in figures])
     check("final_report", (ROOT_DIR / "FINAL_RESEARCH_REPORT.md").exists(), "FINAL_RESEARCH_REPORT.md")
-    provenance_path = ROOT_DIR / "results" / "provenance.json"
+    current_provenance = ROOT_DIR / "results" / "provenance_current.json"
+    provenance_path = (
+        current_provenance
+        if current_provenance.is_file()
+        else ROOT_DIR / "results" / "provenance.json"
+    )
     if provenance_path.is_file():
         provenance = verify_provenance(provenance_path)
-        check("provenance_hashes", provenance["passed"], provenance)
+        check(
+            "provenance_hashes",
+            provenance["passed"],
+            {"archive": str(provenance_path.relative_to(ROOT_DIR)), **provenance},
+        )
     else:
         check("provenance_hashes", False, {"missing": ["results/provenance.json"]})
 

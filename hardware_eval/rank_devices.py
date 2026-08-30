@@ -117,18 +117,34 @@ def rank_microcontrollers(specs_path: str = "hardware_eval/device_specs.json") -
     # Sort descending by composite score
     ranked_list.sort(key=lambda x: x["composite_score"], reverse=True)
 
-    # Assign ranks and justifications
+    # Assign ranks and justifications. Numeric claims are interpolated from the
+    # device database so the prose can never drift from device_specs.json.
     for rank_idx, item in enumerate(ranked_list, start=1):
         item["rank"] = rank_idx
         k = item["device_key"]
+        d = devices[k]
+        cost = d["unit_cost_usd"]
         if k == "ESP32":
-            item["justification"] = "Optimal balance of ultra-low unit cost ($3.50), high clock speed (240MHz with ESP-NN SIMD), 520KB SRAM, and native Wi-Fi/BLE."
+            item["justification"] = (
+                f"Balanced choice: low unit cost (${cost:.2f}), {d['clock_speed_mhz']} MHz "
+                f"with ESP-NN int8 SIMD, {d['sram_kb']} KB SRAM, and native Wi-Fi/BLE."
+            )
         elif k == "Arduino_Nano_33_BLE":
-            item["justification"] = "Lowest energy per inference (15mA active current + CMSIS-NN SIMD), but significantly higher board cost ($31.00)."
+            item["justification"] = (
+                f"Lowest energy per inference ({d['active_current_ma']:.0f} mA active + "
+                f"CMSIS-NN SIMD), but significantly higher board cost (${cost:.2f})."
+            )
         elif k == "Bharat_Pi":
-            item["justification"] = "Identical ESP32 silicon performance with turnkey prototyping features, suitable for rapid pilot deployment at moderate cost ($14.00)."
+            item["justification"] = (
+                f"Identical ESP32 silicon performance with turnkey prototyping peripherals, "
+                f"suitable for rapid pilot deployment at moderate cost (${cost:.2f})."
+            )
         elif k == "RP2040":
-            item["justification"] = "Low cost ($4.00) and dual-core Cortex-M0+, but penalised by lack of native int8 SIMD, high sleep current (1.3mA), and lack of integrated radio."
+            item["justification"] = (
+                f"Low cost (${cost:.2f}) and dual-core Cortex-M0+, but penalised by no native "
+                f"int8 SIMD, {d['sleep_current_ua']:.0f} µA sleep current, and no integrated "
+                f"radio on the base board."
+            )
 
     return ranked_list
 
@@ -140,6 +156,8 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
     mem_rep = evaluate_memory_footprint()
     lat_rep = estimate_inference_latencies()
     eng_rep = evaluate_hardware_energy()
+    with open("hardware_eval/device_specs.json", "r", encoding="utf-8") as f:
+        device_db = json.load(f)["devices"]
 
     md = []
     md.append("# Module C: Analytical TinyML Hardware Estimate (Not Deployment Validation)\n")
@@ -157,12 +175,19 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
         md.append(f"| **#{r['rank']}** | **{r['device_name']}** | **{r['composite_score']}** | {raw['nominal_latency_ms']} ms | {raw['energy_per_inference_uj']} µJ | ${raw['unit_cost_usd']:.2f} | {r['justification']} |\n")
 
     md.append("\n---\n\n")
-    md.append("## 2. Stored Hardware Specifications (Source Refresh Required)\n\n")
-    md.append("All device specifications are sourced from authoritative manufacturer datasheets:\n\n")
-    md.append("- **ESP32 (Espressif ESP32-WROOM-32)**: Xtensa dual-core LX6 @ 240 MHz, 520 KB SRAM, 4 MB Flash, active current 160 mA, deep sleep 15 µA. Source: *Espressif Systems ESP32 Series Datasheet v4.4, 2024*.\n")
-    md.append("- **Bharat Pi (ESP32 Silicon Core)**: Xtensa dual-core LX6 @ 240 MHz, 520 KB SRAM, 4 MB Flash, active current 170 mA, deep sleep 20 µA. Source: *Bharat Pi IoT Board Specification Sheet v2.1, 2023*.\n")
-    md.append("- **Raspberry Pi Pico (RP2040)**: Arm Cortex-M0+ dual-core @ 133 MHz, 264 KB SRAM, 2 MB Flash, active current 22 mA, sleep current 1.3 mA. Source: *Raspberry Pi Foundation RP2040 Datasheet, 2021*.\n")
-    md.append("- **Arduino Nano 33 BLE Sense (Nordic nRF52840)**: Arm Cortex-M4F @ 64 MHz, 256 KB SRAM, 1 MB Flash, active current 15 mA, deep sleep 5 µA. Source: *Nordic Semiconductor nRF52840 Product Specification v1.3, 2021*.\n\n")
+    md.append("## 2. Stored Hardware Specifications\n\n")
+    md.append("All values below are rendered directly from `hardware_eval/device_specs.json`, which is compiled from the manufacturer datasheets linked per row.\n\n")
+    md.append("| Device | Architecture | Clock | SRAM | Flash | Active current | Sleep current | Unit cost | int8 SIMD | TFLM support | Source |\n")
+    md.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n")
+    for dkey, d in device_db.items():
+        simd = d["simd_library"] if d["native_simd_support"] else "none"
+        src = f"[datasheet]({d['datasheet_url']})" if d.get("datasheet_url") else d.get("datasheet_source", "")
+        md.append(
+            f"| {d['name']} | {d['architecture']} | {d['clock_speed_mhz']} MHz | {d['sram_kb']} KB | "
+            f"{d['flash_mb']:.0f} MB | {d['active_current_ma']:.0f} mA | {d['sleep_current_ua']:.0f} µA | "
+            f"${d['unit_cost_usd']:.2f} | {simd} | {d['tflite_micro_support']} | {src} |\n"
+        )
+    md.append("\n")
 
     md.append("---\n\n")
     md.append("## 3. Analytical Memory-Bound Estimate\n\n")
@@ -199,21 +224,29 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
 
     quant_path = ROOT_DIR / "hardware_eval" / "quantization_report.json"
     if quant_path.is_file():
-        quant = json.loads(quant_path.read_text())
-        if quant.get("status") == "ONNX_RUNTIME_DYNAMIC_QUANTIZATION_VERIFIED":
+        quant = json.loads(quant_path.read_text(encoding="utf-8"))
+        needed = {
+            "float32_file_size_kb", "int8_file_size_kb", "compression_ratio",
+            "action_concordance_percentage", "test_samples_evaluated",
+        }
+        if needed.issubset(quant):
             md.append("\n---\n\n## 5. Host ONNX Quantization Check\n\n")
+            model_ref = str(quant.get("float32_model_path", "seed101")).replace("\\", "/")
             md.append(
-                "One Extended replica was dynamically quantized for ONNX Runtime on the host. "
-                f"Serialized size changed from {quant['float32_serialized_size_kb']:.2f} KB "
-                f"to {quant['int8_serialized_size_kb']:.2f} KB ({quant['compression_ratio']:.2f}x), "
-                f"with {quant['action_concordance_percentage']:.2f}% action agreement over "
-                f"{quant['test_samples_evaluated']:,} synthetic recurrent inputs. "
+                f"One Extended QMIX replica (`{model_ref}`) was "
+                f"quantized on the host with {quant.get('quantization_method', 'static int8 PTQ')}. "
+                f"Serialized size changed from {quant['float32_file_size_kb']:.2f} KB to "
+                f"{quant['int8_file_size_kb']:.2f} KB ({quant['compression_ratio']:.2f}x), with "
+                f"{quant['action_concordance_percentage']:.2f}% action agreement over "
+                f"{quant['test_samples_evaluated']:,} synthetic recurrent inputs "
+                f"(mean |ΔQ| = {quant.get('mean_absolute_error_q_values', float('nan')):.4f}, "
+                f"max |ΔQ| = {quant.get('max_q_value_error', float('nan')):.4f}). "
                 "This is numerical host evidence for one replica, not a converted microcontroller "
                 "binary, whole-ensemble validation, or measured device performance.\n"
             )
 
     report_text = "".join(md)
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(report_text)
 
     return report_text

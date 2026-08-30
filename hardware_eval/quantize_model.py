@@ -1,6 +1,15 @@
 """
-Performs state-of-the-art STATIC Int8 quantization of the exported MARL ONNX policy
-using KL Divergence (Entropy) calibration to preserve MARL Q-value accuracy.
+Performs STATIC Int8 quantization of the exported MARL ONNX policy using
+KL Divergence (Entropy) calibration to preserve MARL Q-value accuracy.
+
+Target model: the team-promoted Extended QMIX recurrent policy at
+``results/upgrade_models/extended/coordinated/qmix_seed101.onnx`` (see
+``results/training_v2/selection/selection_decision.json`` -> promote_extended=true).
+The ``refined/`` weights are the invalidated, not-promoted v4 attempt
+(``results/training_v4/INVALIDATED.json``) and must not be profiled here.
+
+This evaluates one replica (seed101) of the three-replica unanimous-vote
+deployment ensemble; the other two replicas share the same architecture and size.
 """
 
 import sys
@@ -48,8 +57,19 @@ class MARLCalibrationDataReader(CalibrationDataReader):
         self.idx += 1
         return {'obs': obs_sample, 'hidden_state_in': self.hidden_zero}
 
+def _serialized_size_kb(model_path: Path) -> float:
+    """Return the on-disk size of an ONNX model in KB, including any sidecar
+    ``.data`` external-weight file (the Extended QMIX export stores its weights
+    externally, so the bare ``.onnx`` size would be misleadingly small)."""
+    total_bytes = model_path.stat().st_size
+    external_path = model_path.with_name(model_path.name + ".data")
+    if external_path.is_file():
+        total_bytes += external_path.stat().st_size
+    return total_bytes / 1024.0
+
+
 def run_quantization_evaluation(
-    float_model_path: str = "results/upgrade_models/refined/coordinated/qmix_seed101.onnx",
+    float_model_path: str = "results/upgrade_models/extended/coordinated/qmix_seed101.onnx",
     quant_model_path: str = "hardware_eval/qmix_seed101_int8.onnx",
     n_test_samples: int = 2000,
     seed: int = 99
@@ -60,30 +80,48 @@ def run_quantization_evaluation(
     if not float_path.exists():
         raise FileNotFoundError(f"Real Float32 ONNX model not found at {float_path}. Ensure Module B has trained it.")
 
-    print("Step 1: Calibrating and performing Static Int8 Quantization (Entropy Method)...")
-    
-    if QUANT_AVAILABLE:
-        calibration_reader = MARLCalibrationDataReader(n_samples=500)
-        try:
-            quantize_static(
-                model_input=str(float_path),
-                model_output=str(quant_path),
-                calibration_data_reader=calibration_reader,
-                activation_type=QuantType.QUInt8,
-                weight_type=QuantType.QInt8,
-                calibrate_method=CalibrationMethod.Entropy
-            )
-            print("-> Static quantization completed successfully.")
-        except Exception as e:
-            print(f"Warning: ONNX static quantization encountered: {e}.")
-            print("Falling back to unquantized testing for evaluation (ensure ONNX models have supported quantization ops).")
-            quant_path = float_path
-    else:
-        print("Warning: onnxruntime.quantization not available. Simulating unquantized execution.")
-        quant_path = float_path
+    # Integrity guard: the quantizer must never write over its own float input.
+    # Without this, a caller that passes the same path twice silently ends up
+    # comparing the float model against itself (a fake 100% concordance) and, with
+    # quantize_static, overwrites the committed Module B weights on disk.
+    if float_path.resolve() == quant_path.resolve():
+        raise ValueError(
+            "Quantized output path must not be the float input model path "
+            f"({float_path}); choose a distinct destination such as "
+            "hardware_eval/<name>_int8.onnx."
+        )
 
-    fp32_size_kb = float_path.stat().st_size / 1024.0
-    int8_size_kb = quant_path.stat().st_size / 1024.0 if quant_path.exists() else fp32_size_kb
+    print("Step 1: Calibrating and performing Static Int8 Quantization (Entropy Method)...")
+
+    if not QUANT_AVAILABLE:
+        raise RuntimeError(
+            "onnxruntime.quantization is not installed in this environment. "
+            "Install the pinned onnxruntime from requirements.txt; the pipeline "
+            "does not fall back to reporting unquantized numbers as if quantized."
+        )
+
+    calibration_reader = MARLCalibrationDataReader(n_samples=500)
+    try:
+        quantize_static(
+            model_input=str(float_path),
+            model_output=str(quant_path),
+            calibration_data_reader=calibration_reader,
+            activation_type=QuantType.QUInt8,
+            weight_type=QuantType.QInt8,
+            calibrate_method=CalibrationMethod.Entropy
+        )
+        print("-> Static quantization completed successfully.")
+    except Exception as e:
+        # A failed conversion is a hard error, not a reason to silently evaluate
+        # the float model and label the result "int8" (master-prompt rule 6).
+        raise RuntimeError(
+            f"Static int8 quantization of {float_path} failed: {e}. "
+            "Resolve the unsupported operator / conversion issue rather than "
+            "reporting float32 numbers as quantized."
+        ) from e
+
+    fp32_size_kb = _serialized_size_kb(float_path)
+    int8_size_kb = _serialized_size_kb(quant_path) if quant_path.exists() else fp32_size_kb
 
     print("Step 2: Running Numerical Concordance Evaluation...")
     # Load ONNX sessions
@@ -130,8 +168,9 @@ def run_quantization_evaluation(
     }
 
     out_path = Path("hardware_eval/quantization_report.json")
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=2)
+        f.write("\n")
 
     return report
 

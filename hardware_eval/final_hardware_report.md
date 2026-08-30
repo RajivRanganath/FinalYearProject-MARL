@@ -9,21 +9,23 @@ This is a provisional ranking under explicit analytical assumptions for the thre
 
 | Rank | Candidate Device | Composite Score (0–100) | Nominal Latency | Energy / Inference | Unit Cost | Primary Strength |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **#1** | **Espressif ESP32-WROOM-32** | **76.76** | 1.251 ms | 660.53 µJ | $3.50 | Optimal balance of ultra-low unit cost ($3.50), high clock speed (240MHz with ESP-NN SIMD), 520KB SRAM, and native Wi-Fi/BLE. |
-| **#2** | **Bharat Pi Node (ESP32 Silicon Core)** | **67.36** | 1.251 ms | 701.81 µJ | $14.00 | Identical ESP32 silicon performance with turnkey prototyping features, suitable for rapid pilot deployment at moderate cost ($14.00). |
-| **#3** | **Arduino Nano 33 BLE Sense (Nordic nRF52840)** | **56.03** | 2.346 ms | 116.13 µJ | $31.00 | Lowest energy per inference (15mA active current + CMSIS-NN SIMD), but significantly higher board cost ($31.00). |
-| **#4** | **Raspberry Pi Pico (RP2040)** | **36.71** | 6.773 ms | 491.72 µJ | $4.00 | Low cost ($4.00) and dual-core Cortex-M0+, but penalised by lack of native int8 SIMD, high sleep current (1.3mA), and lack of integrated radio. |
+| **#1** | **Espressif ESP32-WROOM-32** | **76.76** | 1.251 ms | 660.53 µJ | $3.50 | Balanced choice: low unit cost ($3.50), 240 MHz with ESP-NN int8 SIMD, 520 KB SRAM, and native Wi-Fi/BLE. |
+| **#2** | **Bharat Pi Node (ESP32 Silicon Core)** | **67.36** | 1.251 ms | 701.81 µJ | $14.00 | Identical ESP32 silicon performance with turnkey prototyping peripherals, suitable for rapid pilot deployment at moderate cost ($14.00). |
+| **#3** | **Arduino Nano 33 BLE Sense (Nordic nRF52840)** | **56.03** | 2.346 ms | 116.13 µJ | $31.00 | Lowest energy per inference (15 mA active + CMSIS-NN SIMD), but significantly higher board cost ($31.00). |
+| **#4** | **Raspberry Pi Pico (RP2040)** | **38.62** | 6.773 ms | 447.02 µJ | $4.00 | Low cost ($4.00) and dual-core Cortex-M0+, but penalised by no native int8 SIMD, 390 µA sleep current, and no integrated radio on the base board. |
 
 ---
 
-## 2. Stored Hardware Specifications (Source Refresh Required)
+## 2. Stored Hardware Specifications
 
-All device specifications are sourced from authoritative manufacturer datasheets:
+All values below are rendered directly from `hardware_eval/device_specs.json`, which is compiled from the manufacturer datasheets linked per row.
 
-- **ESP32 (Espressif ESP32-WROOM-32)**: Xtensa dual-core LX6 @ 240 MHz, 520 KB SRAM, 4 MB Flash, active current 160 mA, deep sleep 15 µA. Source: *Espressif Systems ESP32 Series Datasheet v4.4, 2024*.
-- **Bharat Pi (ESP32 Silicon Core)**: Xtensa dual-core LX6 @ 240 MHz, 520 KB SRAM, 4 MB Flash, active current 170 mA, deep sleep 20 µA. Source: *Bharat Pi IoT Board Specification Sheet v2.1, 2023*.
-- **Raspberry Pi Pico (RP2040)**: Arm Cortex-M0+ dual-core @ 133 MHz, 264 KB SRAM, 2 MB Flash, active current 22 mA, sleep current 1.3 mA. Source: *Raspberry Pi Foundation RP2040 Datasheet, 2021*.
-- **Arduino Nano 33 BLE Sense (Nordic nRF52840)**: Arm Cortex-M4F @ 64 MHz, 256 KB SRAM, 1 MB Flash, active current 15 mA, deep sleep 5 µA. Source: *Nordic Semiconductor nRF52840 Product Specification v1.3, 2021*.
+| Device | Architecture | Clock | SRAM | Flash | Active current | Sleep current | Unit cost | int8 SIMD | TFLM support | Source |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| Espressif ESP32-WROOM-32 | Xtensa dual-core 32-bit LX6 | 240 MHz | 520 KB | 4 MB | 160 mA | 5 µA | $3.50 | ESP-NN (vectorized assembly kernels) | strong | [datasheet](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf) |
+| Bharat Pi Node (ESP32 Silicon Core) | Xtensa dual-core 32-bit LX6 | 240 MHz | 520 KB | 4 MB | 170 mA | 20 µA | $14.00 | ESP-NN via ESP-IDF / Arduino ESP32 core | strong | [datasheet](https://bharatpi.net/docs/) |
+| Raspberry Pi Pico (RP2040) | Arm Cortex-M0+ dual-core | 133 MHz | 264 KB | 2 MB | 20 mA | 390 µA | $4.00 | none | moderate | [datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) |
+| Arduino Nano 33 BLE Sense (Nordic nRF52840) | Arm Cortex-M4F with FPU | 64 MHz | 256 KB | 1 MB | 15 mA | 5 µA | $31.00 | Arm CMSIS-NN (vectorized DSP instructions) | strong | [datasheet](https://infocenter.nordicsemi.com/pdf/nRF52840_PS_v1.7.pdf) |
 
 ---
 
@@ -46,7 +48,7 @@ All device specifications are sourced from authoritative manufacturer datasheets
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Espressif ESP32-WROOM-32 | 240 MHz | ESP-NN (vectorized assembly kernels) | 0.626 / 1.251 / 2.502 ms | 528.0 mW | **660.53 µJ** | 4.707% of sample cost |
 | Bharat Pi Node (ESP32 Silicon Core) | 240 MHz | ESP-NN via ESP-IDF / Arduino ESP32 core | 0.626 / 1.251 / 2.502 ms | 561.0 mW | **701.81 µJ** | 5.001% of sample cost |
-| Raspberry Pi Pico (RP2040) | 133 MHz | None (Standard 32-bit ALU emulation) | 4.516 / 6.773 / 10.16 ms | 72.6 mW | **491.72 µJ** | 3.504% of sample cost |
+| Raspberry Pi Pico (RP2040) | 133 MHz | None (Standard 32-bit ALU emulation) | 4.516 / 6.773 / 10.16 ms | 66.0 mW | **447.02 µJ** | 3.185% of sample cost |
 | Arduino Nano 33 BLE Sense (Nordic nRF52840) | 64 MHz | Arm CMSIS-NN (vectorized DSP instructions) | 1.173 / 2.346 / 4.692 ms | 49.5 mW | **116.13 µJ** | 0.828% of sample cost |
 
 ### Key Scientific Finding: Energy Return on Investment (ROI)
@@ -58,4 +60,4 @@ All device specifications are sourced from authoritative manufacturer datasheets
 
 ## 5. Host ONNX Quantization Check
 
-One Extended replica was dynamically quantized for ONNX Runtime on the host. Serialized size changed from 116.92 KB to 40.46 KB (2.89x), with 99.78% action agreement over 10,000 synthetic recurrent inputs. This is numerical host evidence for one replica, not a converted microcontroller binary, whole-ensemble validation, or measured device performance.
+One Extended QMIX replica (`results/upgrade_models/extended/coordinated/qmix_seed101.onnx`) was quantized on the host with Static PTQ (KL Divergence / Entropy). Serialized size changed from 116.92 KB to 52.07 KB (2.25x), with 99.50% action agreement over 2,000 synthetic recurrent inputs (mean |ΔQ| = 0.0055, max |ΔQ| = 0.1545). This is numerical host evidence for one replica, not a converted microcontroller binary, whole-ensemble validation, or measured device performance.

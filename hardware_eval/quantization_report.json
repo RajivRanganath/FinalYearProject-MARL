@@ -1,12 +1,12 @@
 {
   "quantization_method": "Static PTQ (KL Divergence / Entropy)",
-  "float32_model_path": "results\\upgrade_models\\refined\\coordinated\\qmix_seed101.onnx",
+  "float32_model_path": "results\\upgrade_models\\extended\\coordinated\\qmix_seed101.onnx",
   "quantized_int8_model_path": "hardware_eval\\qmix_seed101_int8.onnx",
   "test_samples_evaluated": 2000,
-  "float32_file_size_kb": 17.67,
+  "float32_file_size_kb": 116.92,
   "int8_file_size_kb": 52.07,
-  "compression_ratio": 0.34,
-  "mean_absolute_error_q_values": 0.007825,
-  "max_q_value_error": 0.19366,
-  "action_concordance_percentage": 99.25
+  "compression_ratio": 2.25,
+  "mean_absolute_error_q_values": 0.00549,
+  "max_q_value_error": 0.154493,
+  "action_concordance_percentage": 99.5
 }

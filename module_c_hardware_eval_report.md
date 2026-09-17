@@ -19,6 +19,7 @@
 | Is inference energy affordable? | **Yes**, every device uses **< 0.13%** of the per-decision solar budget. Energy is not a deciding factor. |
 | **Recommended device** | **Espressif ESP32-WROOM-32** — composite score **98.68 / 100**. Wins on cost + toolchain maturity with native Wi-Fi/BLE; ties on energy and memory. |
 | Runner-up | Raspberry Pi Pico 2 (RP2350) (98.44) — Strengths: low unit cost ($5.00), 150 MHz with Arm CMSIS-NN int8 SIMD, 520 KB SRAM. Penalised by 180 µA sleep current, no integrated radio. |
+| Does int8 quantization keep the policy? | **Not with the shipped calibration.** 99.7% synthetic concordance, but -33.00 reward/episode in the simulation (-21%). Calibrating on real trajectories (-0.78) or dynamic quantization (-0.71) fixes it; QAT does not help further. See §6a. |
 | Evidence status | **Analytical estimate only.** No ONNX→MCU conversion, no on-device timing, no power trace has been done. |
 
 ---
@@ -229,9 +230,39 @@ The database was expanded on 2026-09-17 from the original four candidates to **1
 | max hidden-state absolute error | 0.085905 |
 | **Action concordance** | **99.7%** |
 
-**Reading:** across 2,000 synthetic recurrent inputs the int8 model chose the same action as the float model **99.7%** of the time. The error figures are small on this synthetic host test, including after each model carries its own hidden state. This supports numerical fidelity for one replica only; it does not prove task-return equivalence or target-device compatibility. (The earlier "int8 file is bigger than float32" anomaly was an artifact of the tiny single-file `refined` model and **no longer applies** to the Extended model.)
+**Reading:** across 2,000 synthetic recurrent inputs the int8 model chose the same action as the float model **99.7%** of the time. The error figures are small on this synthetic host test, including after each model carries its own hidden state. This supports numerical fidelity for one replica only on the synthetic distribution; it does not prove task-return equivalence or target-device compatibility — and §6a shows it does **not** hold in the simulation with this calibration. (The earlier "int8 file is bigger than float32" anomaly was an artifact of the tiny single-file `refined` model and **no longer applies** to the Extended model.)
 
 **Presentation tip:** open `qmix_seed101_int8.onnx` at [netron.app](https://netron.app) to show the injected `QuantizeLinear` / `DequantizeLinear` nodes — visual proof the static quantization graph was built.
+
+### 6a. Quantization approach comparison (added 2026-09-17)
+
+**Files:** `hardware_eval/compare_quantization.py` → `hardware_eval/quantization_comparison.json` / `.md` (variant models regenerate into the gitignored `hardware_eval/quant_variants/`). The shipped Phase 3 artifacts are unchanged.
+
+**Question:** is the 99.7% concordance above deployment fidelity, and does PTQ vs QAT (or any other approach) matter? Ten variants of the same seed-101 replica were scored on (i) the Phase 3 synthetic recurrent test, (ii) the same test stretched to a full 288-step episode, and (iii) **the actual simulation** on the reusable validation seeds 201–210, paired per seed against the float replica (float: 155.89 reward).
+
+| Variant | Size | Ratio | Concordance 20-step | 288-step | Sim reward | Δ vs float |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Static PTQ · KL/Entropy · per-tensor (shipped) | 52.06 KB | 2.25× | 99.7% | 99.5% | 122.90 | **-33.00** |
+| Static PTQ · MinMax | 52.06 KB | 2.25× | 99.7% | 99.5% | 122.90 | **-33.00** |
+| Static PTQ · Percentile 99.99 | 52.06 KB | 2.25× | 99.7% | 99.65% | 123.92 | **-31.97** |
+| Static PTQ · KL/Entropy · per-channel weights | 57.89 KB | 2.02× | 99.5% | 99.26% | 121.01 | **-34.88** |
+| Static PTQ · KL/Entropy · int8 (symmetric) activations | 52.16 KB | 2.24× | 99.7% | 99.5% | 122.90 | **-33.00** |
+| Static PTQ · KL/Entropy · calibrated on real environment trajectories | 52.06 KB | 2.25× | 99.45% | 99.65% | 155.12 | **-0.78** |
+| Dynamic quantization · int8 weights, runtime activation ranges | 41.34 KB | 2.83× | 99.95% | 99.9% | 155.19 | **-0.71** |
+| FP16 weight storage · fp32 compute | 67.21 KB | 1.74× | 100.0% | 100.0% | 155.89 | **+0.00** |
+| QAT (distillation fine-tune) → Static PTQ · KL/Entropy | 40.98 KB | 2.85× | 99.5% | 99.6% | 123.02 | **-32.88** |
+| QAT distilled on real trajectories → Static PTQ · KL/Entropy · env-calibrated | 40.98 KB | 2.85× | 99.35% | 99.06% | 153.52 | **-2.38** |
+
+**Findings (computed in the report, not transcribed):**
+
+1. The shipped static PTQ scores 99.7% on the synthetic test yet loses **33.00 reward per episode (-21.2%)** in the simulation on 10/10 seeds. The synthetic test calibrates and scores on the same sampler, so it is blind to this.
+2. Calibration **method** is not the lever: KL, MinMax, Percentile, per-channel and symmetric-activation variants all land between -34.88 and -31.97 (KL and MinMax produce byte-identical scales on this model).
+3. Calibration **data** is the lever: the same quantizer calibrated on recorded environment trajectories (seeds [9001, 9002, 9003, 9004, 9005], outside every protocol partition) recovers to -0.78 at the same size.
+4. Dynamic quantization reaches -0.71 at 41.34 KB (2.83×) because activation ranges are computed per inference; it needs `MatMulInteger` support on the target runtime.
+5. **PTQ vs QAT:** QAT here is quantization-aware fine-tuning by distillation from the frozen policy (straight-through fake quant, MSE on Q and hidden state), then static PTQ — not QAT inside RL training. On synthetic data it inherits the calibration failure (-32.88); on real trajectories it reaches -2.38, which does not beat plain env-calibrated PTQ at ~93 s vs 0.5 s.
+6. FP16 weight storage is exact (67.21 KB, 1.74×) — the fallback if the target lacks int8 kernels.
+
+**Say this before the panel asks:** "the 99.7% number is real but measures the wrong thing; when we put the int8 model back in the simulation it lost a fifth of its reward. The fix is the calibration data, not the quantizer — and we show that." Environment rows are one replica on selection seeds, not the ensemble on a locked split; nothing here is device validation.
 
 ---
 
@@ -459,11 +490,14 @@ Every memory / latency / energy / score number in this document is an **estimate
 | `quantize_model.py` | 3 | Static int8 PTQ + concordance evaluation |
 | `quantization_report.json` | 3 | Quantization results (sizes, ratio, concordance, ΔQ) |
 | `qmix_seed101_int8.onnx` | 3 | The quantized replica (view in Netron) |
+| `compare_quantization.py` | 3 | PTQ / QAT / dynamic / fp16 comparison with simulation scoring (§6a) |
+| `quantization_comparison.json` / `.md` | 3 | Comparison results and computed findings |
 | `memory_estimator.py` | 4 | SRAM/Flash fit + Phase 4 feasibility gate |
 | `latency_estimator.py` | 5 | MAC-based latency, 3 bands |
 | `energy_estimator.py` | 6 | `E=V·I·t`, harvesting-budget fraction, duty cycle, ROI |
 | `scoring_config.json` | 7 | Weights + targets (team-editable), sum-to-1 validated |
 | `rank_devices.py` | 7–8 | Weighted ranking engine + report generator (justifications derived from spec fields, not per-board prose) |
+| `../tests/test_quantization_comparison.py` | 3 | Runs every quantization variant, QAT distillation, and the environment scorer on tiny budgets |
 | `../tests/test_hardware_eval.py` | 1–8 | Runs every stage against every stored board; pins roster, schema, ranking invariants, and the two disqualification cases |
 | `final_hardware_report.md` | 8 | The generated panel-facing report |
 
@@ -484,19 +518,20 @@ Every memory / latency / energy / score number in this document is an **estimate
 
 ---
 
-## 15. Outstanding / optional (nice-to-have, not blocking)
+## 15. Outstanding (item 1 blocks any deployment build; the rest are nice-to-have)
 
-1. Quantize **all 3 replicas** (not just `seed101`) and re-check the unanimous vote. Currently one replica; the other two are assumed identical in size/architecture.
-2. Replace synthetic calibration/test inputs with **real logged observations** from Module B when available.
-3. If any device later fails a real tensor-arena check, re-run — the Phase 4 gate will auto-disqualify it.
+1. **Recalibrate `quantize_model.py` on recorded environment trajectories, or switch to dynamic quantization** (§6a); the shipped synthetic-calibrated int8 artifact loses a fifth of its reward in the simulation.
+2. Quantize **all 3 replicas** (not just `seed101`) and re-check the unanimous vote. Currently one replica; the other two are assumed identical in size/architecture.
+3. Replace synthetic calibration/test inputs with **real logged observations** from Module B when available.
+4. If any device later fails a real tensor-arena check, re-run — the Phase 4 gate will auto-disqualify it.
 
 ---
 
 ## 16. Test status
 
-Full suite (2026-09-17): **57 passed · 0 failed · 0 skipped** (`python -m pytest tests/`).
+Full suite (2026-09-17): **76 passed · 0 failed · 0 skipped** (`python -m pytest tests/`).
 
-**Module C tests:** `tests/test_hardware_eval.py` (10 tests) runs the memory, latency, energy, and ranking stages against every board in `device_specs.json` and pins: the 17-board roster; spec schema and physical sanity (positive values, ordered MAC-cycle bounds, valid toolchain tiers); every board reaches every stage; feasible boards get unique consecutive ranks and disqualified boards sort last with `rank = None`; all scores in [0, 100]; every board has a spec-derived justification; latency scales linearly with clock and MAC cycles; the ATmega328P (SRAM-bound) and Blue Pill (Flash-bound) are disqualified; the generated report lists every board and the disqualified section. Plus the earlier `test_hardware_analysis_reads_recurrent_ensemble_graph`, `test_quantizer_refuses_float_model_as_its_output`, and `test_export_marks_recurrent_outputs_with_dynamic_batch` in `tests/test_integrity_repairs.py`.
+**Module C tests:** `tests/test_hardware_eval.py` (10 tests) runs the memory, latency, energy, and ranking stages against every board in `device_specs.json` and pins: the 17-board roster; spec schema and physical sanity (positive values, ordered MAC-cycle bounds, valid toolchain tiers); every board reaches every stage; feasible boards get unique consecutive ranks and disqualified boards sort last with `rank = None`; all scores in [0, 100]; every board has a spec-derived justification; latency scales linearly with clock and MAC cycles; the ATmega328P (SRAM-bound) and Blue Pill (Flash-bound) are disqualified; the generated report lists every board and the disqualified section. `tests/test_quantization_comparison.py` (19 tests) runs every quantization variant, the QAT distillation loop, environment calibration/trajectory capture, and the paired environment scorer on tiny budgets, and checks the markdown findings are derived from the JSON. Plus the earlier `test_hardware_analysis_reads_recurrent_ensemble_graph`, `test_quantizer_refuses_float_model_as_its_output`, and `test_export_marks_recurrent_outputs_with_dynamic_batch` in `tests/test_integrity_repairs.py`.
 
 The two Module A/B failures recorded in the earlier version of this section were repaired in commits `66312d8` (portable checkpoint manifests) and `3301037` (sanity-digest and provenance repair).
 

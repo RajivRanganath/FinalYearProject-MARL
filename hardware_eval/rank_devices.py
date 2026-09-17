@@ -103,6 +103,58 @@ def _latency_score(latency_ms: float, target_ms: float) -> float:
     return max(0.0, 50.0 * (2.0 - latency_ms / target_ms))
 
 
+def _build_justification(
+    dev: Dict[str, Any], raw: Dict[str, Any], cost_lo: float, cost_hi: float, target_ms: float
+) -> str:
+    """One-line strength/weakness summary derived from the stored spec fields.
+
+    Rule-based rather than per-board prose so any device added to
+    ``device_specs.json`` is described consistently: compute tier (SIMD kernel
+    and clock), cost tier within the feasible pool, radio, and the standout
+    energy or sleep-current figure.
+    """
+    cost = dev["unit_cost_usd"]
+    cost_span = max(cost_hi - cost_lo, 1e-9)
+    cost_pos = (cost - cost_lo) / cost_span
+    cost_tier = "low" if cost_pos < 0.25 else "moderate" if cost_pos < 0.6 else "high"
+
+    if dev["native_simd_support"]:
+        kernel = dev["simd_library"].split(" (")[0].split(" with ")[0].split(" via ")[0]
+        compute = f"{dev['clock_speed_mhz']} MHz with {kernel} int8 SIMD"
+    else:
+        compute = f"{dev['clock_speed_mhz']} MHz on generic C kernels"
+
+    strengths = [compute, f"{dev['sram_kb']} KB SRAM"]
+    if cost_tier != "high":
+        strengths.insert(0, f"{cost_tier} unit cost (${cost:.2f})")
+    radio = dev.get("wireless", "None")
+    if radio and not radio.lower().startswith("none"):
+        strengths.append("integrated " + radio.split(" via ")[0].split(" (")[0])
+
+    weaknesses = []
+    if not dev["native_simd_support"]:
+        weaknesses.append("no native int8 SIMD")
+    if raw["nominal_latency_ms"] > 0.5 * target_ms:
+        weaknesses.append(
+            f"nominal latency {raw['nominal_latency_ms']:.1f} ms against the {target_ms:.0f} ms target"
+        )
+    if dev["sleep_current_ua"] >= 100.0:
+        weaknesses.append(f"{dev['sleep_current_ua']:.0f} µA sleep current")
+    if radio.lower().startswith("none"):
+        weaknesses.append("no integrated radio")
+    if dev["tflite_micro_support"] != "strong":
+        weaknesses.append(f"{dev['tflite_micro_support']} TFLite Micro toolchain support")
+    if cost_tier == "high":
+        weaknesses.append(f"high board cost (${cost:.2f})")
+
+    text = "Strengths: " + ", ".join(strengths) + "."
+    if dev["active_current_ma"] <= 20.0:
+        text += f" Lowest-tier active current ({dev['active_current_ma']:.1f} mA)."
+    if weaknesses:
+        text += " Penalised by " + ", ".join(weaknesses) + "."
+    return text
+
+
 def rank_microcontrollers(
     specs_path: str = "hardware_eval/device_specs.json",
     config_path: str = SCORING_CONFIG_PATH,
@@ -219,38 +271,15 @@ def rank_microcontrollers(
     for item in ranked_list:
         if item["disqualified"]:
             item["rank"] = None
-        else:
-            rank_counter += 1
-            item["rank"] = rank_counter
-
-        k = item["device_key"]
-        d = devices[k]
-        cost = d["unit_cost_usd"]
-        if item["disqualified"]:
             item["justification"] = (
                 f"Disqualified at Phase 4: {item['disqualification_reason']}. "
                 "Not eligible for recommendation regardless of other scores."
             )
-        elif k == "ESP32":
-            item["justification"] = (
-                f"Balanced choice: low unit cost (${cost:.2f}), {d['clock_speed_mhz']} MHz "
-                f"with ESP-NN int8 SIMD, {d['sram_kb']} KB SRAM, and native Wi-Fi/BLE."
-            )
-        elif k == "Arduino_Nano_33_BLE":
-            item["justification"] = (
-                f"Lowest energy per inference ({d['active_current_ma']:.0f} mA active + "
-                f"CMSIS-NN SIMD), but significantly higher board cost (${cost:.2f})."
-            )
-        elif k == "Bharat_Pi":
-            item["justification"] = (
-                f"Identical ESP32 silicon performance with turnkey prototyping peripherals, "
-                f"suitable for rapid pilot deployment at moderate cost (${cost:.2f})."
-            )
-        elif k == "RP2040":
-            item["justification"] = (
-                f"Low cost (${cost:.2f}) and dual-core Cortex-M0+, but penalised by no native "
-                f"int8 SIMD, {d['sleep_current_ua']:.0f} µA sleep current, and no integrated "
-                f"radio on the base board."
+        else:
+            rank_counter += 1
+            item["rank"] = rank_counter
+            item["justification"] = _build_justification(
+                devices[item["device_key"]], item["raw_metrics"], c_lo, c_hi, target_ms
             )
 
     return ranked_list
@@ -303,7 +332,7 @@ def generate_hardware_report_markdown(output_path: str = "hardware_eval/final_ha
         md.append(
             f"> **Read the energy-fit column with care.** Every candidate's per-decision energy "
             f"is under {max_budget_fraction * 100:.4f}% of the {harvest_budget_j:.0f} J harvesting "
-            "budget, so all four score at the ceiling on energy fit and the 40%-weighted axis is "
+            f"budget, so all {len(device_keys)} score at the ceiling on energy fit and the 40%-weighted axis is "
             "**not** separating the devices on feasibility. The ranking is effectively decided by "
             "memory headroom, latency margin, and cost + toolchain maturity. If the team wants "
             "energy efficiency to drive the result, retune the weights in `scoring_config.json`.\n\n"

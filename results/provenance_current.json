@@ -1,17 +1,16 @@
 {
-  "created_at_utc": "2026-09-17T13:55:54.735664+00:00",
-  "git_base_sha": "707f334ff838eb3ed97d5f1bfa6b8f993f31e108",
+  "created_at_utc": "2026-09-17T14:24:57.811813+00:00",
+  "git_base_sha": "ad14391c4be06f73a1e5c5ae370c86462e9b48dc",
   "git_worktree_dirty": true,
   "git_status_porcelain": [
-    " M hardware_eval/device_specs.json",
-    " M hardware_eval/final_hardware_report.md",
-    " M hardware_eval/rank_devices.py",
-    " M module_c_hardware_eval_report.md",
-    " M results/provenance_current.json",
+    " M .gitignore",
     "?? Literature_survey/",
-    "?? tests/test_hardware_eval.py"
+    "?? hardware_eval/compare_quantization.py",
+    "?? hardware_eval/quantization_comparison.json",
+    "?? hardware_eval/quantization_comparison.md",
+    "?? tests/test_quantization_comparison.py"
   ],
-  "tracked_diff_sha256": "2d68908b4bd48103591a3be14a49fe726c62308df500db651677cb08302cc0a9",
+  "tracked_diff_sha256": "3eb6e4ed9b8d6918fbfec413c8355503e368b31d34adfbe2d42647025c48e225",
   "note": "This record fingerprints the source and artifacts as they stand when it is written; it is not a claim that the base SHA is the source that produced the artifacts. Training ran earlier, in a dirty worktree, and two source repairs postdate every result here. See results/environment_drift.json for what changed and results/environment_drift_impact.json for the measured effect. A clean git_worktree_dirty flag below means only that the tree was committed before hashing. External ONNX data files are hashed separately because they contain model tensors.",
   "source_sha256": {
     "deployment/ablation_study.py": "fa7c3b8dc592bba4f9c22af4da878467d731d7c90cd338edd7f8f54eb26c693a",
@@ -46,6 +45,7 @@
     "tests/test_hardware_eval.py": "bfb0bb91eb8ac483da9ec43346ebca855fd4634ec50265b3d1017f15255b3a30",
     "tests/test_integrity_repairs.py": "84d9a0b85d1d3fcfc6df9879efbc80dd4215e95074cc02e040be89295c0bff93",
     "tests/test_pettingzoo_compliance.py": "4e2427bebb72d770259a404e29c6c65531f88a1a781073bdf57bcb4c6d39f634",
+    "tests/test_quantization_comparison.py": "b56f08417cf384884da87931649a0b9d2a14e583c66a04545937477db839a26d",
     "tests/test_training_upgrade.py": "41d4ed80262a70ba7018255bb1341a6c8576ffde5a0bd1dff6f881fe01c1b843",
     "training/env_wrapper.py": "1d863a4655e64bd115b07304ffe3a3b82ec837419d365deadd21aa816d8ead74",
     "training/epymarl/src/config/algs/iql.yaml": "dc039e1fca5bd8c601bdc3809bff55a9f9b4019276815fa2681a4cdab877e225",

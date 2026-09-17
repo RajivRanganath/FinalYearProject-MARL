@@ -219,7 +219,7 @@
       "evidence": {
         "archive": "results/provenance_current.json",
         "passed": true,
-        "checked_files": 278,
+        "checked_files": 279,
         "missing": [],
         "mismatched": {}
       }

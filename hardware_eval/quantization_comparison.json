@@ -1,0 +1,1607 @@
+{
+  "status": "HOST_ONNX_RUNTIME_AND_SIMULATION_ONLY_NOT_DEVICE_VALIDATION",
+  "scope_limit": "One Extended QMIX replica (seed 101). Fidelity is host ONNX Runtime; environment rows are the simulation on reusable validation seeds. No microcontroller conversion, operator-support proof, board timing, or power measurement.",
+  "float32_model_path": "results/upgrade_models/extended/coordinated/qmix_seed101.onnx",
+  "protocol": {
+    "calibration_sequence_count": 50,
+    "calibration_steps_per_sequence": 10,
+    "test_sequence_count": 100,
+    "test_steps_per_sequence": 20,
+    "fidelity_seed": 99,
+    "environment_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "neighbor_sampling_rate_masked": true
+  },
+  "notes": {
+    "qat": "QAT row is quantization-aware fine-tuning by distillation from the frozen float policy (straight-through fake quantization, MSE on Q-values and hidden state over recurrent trajectories), then the baseline static PTQ. It is not QAT inside the RL training loop; that would require re-running training under the full protocol.",
+    "calibration": "Static rows calibrate on the synthetic recurrent sampler used by quantize_model.py unless marked 'calibrated on real environment trajectories', which records the exact (obs, hidden) pairs the float policy received over full episodes on seeds [9001, 9002, 9003, 9004, 9005] (outside every protocol partition).",
+    "identical_rows": "KL/Entropy and MinMax produce identical quantization parameters on this model (KL selects the full range), and symmetric int8 activations use the same scale with zero-points shifted by 128, so those rows coincide exactly.",
+    "fp16": "FP16 row stores weights in half precision and casts to fp32 at load; compute is unchanged.",
+    "environment": "Environment rows are a single replica, not the deployed three-replica unanimous ensemble, and validation seeds are reusable selection seeds, not a locked final split."
+  },
+  "float_reference": {
+    "file_size_kb": 116.92,
+    "environment": {
+      "scenario": "volatile",
+      "regime": "coordinated",
+      "seeds": [
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210
+      ],
+      "rows": [
+        {
+          "environment_seed": 201,
+          "raw_episode_reward": 206.51566666666662,
+          "event_recall": 0.6150943396226415,
+          "total_energy_consumption": 13.29584000000012,
+          "mean_aoi": 5.1953125,
+          "sample_action_fraction": 0.2664930555555556
+        },
+        {
+          "environment_seed": 202,
+          "raw_episode_reward": 152.29199999999997,
+          "event_recall": 0.5429553264604811,
+          "total_energy_consumption": 12.695840000000038,
+          "mean_aoi": 6.086805555555555,
+          "sample_action_fraction": 0.2690972222222222
+        },
+        {
+          "environment_seed": 203,
+          "raw_episode_reward": 161.3313333333333,
+          "event_recall": 0.6064814814814815,
+          "total_energy_consumption": 11.195840000000015,
+          "mean_aoi": 7.385416666666667,
+          "sample_action_fraction": 0.21961805555555555
+        },
+        {
+          "environment_seed": 204,
+          "raw_episode_reward": 135.77366666666666,
+          "event_recall": 0.6122448979591837,
+          "total_energy_consumption": 11.99584000000001,
+          "mean_aoi": 4.216145833333333,
+          "sample_action_fraction": 0.23524305555555555
+        },
+        {
+          "environment_seed": 205,
+          "raw_episode_reward": 196.87166666666675,
+          "event_recall": 0.6201550387596899,
+          "total_energy_consumption": 13.395840000000067,
+          "mean_aoi": 4.092881944444445,
+          "sample_action_fraction": 0.2873263888888889
+        },
+        {
+          "environment_seed": 206,
+          "raw_episode_reward": 159.52933333333343,
+          "event_recall": 0.5875,
+          "total_energy_consumption": 11.945839999999984,
+          "mean_aoi": 6.153645833333333,
+          "sample_action_fraction": 0.24131944444444445
+        },
+        {
+          "environment_seed": 207,
+          "raw_episode_reward": 147.9479999999999,
+          "event_recall": 0.6363636363636364,
+          "total_energy_consumption": 11.145840000000016,
+          "mean_aoi": 6.500868055555555,
+          "sample_action_fraction": 0.2309027777777778
+        },
+        {
+          "environment_seed": 208,
+          "raw_episode_reward": 126.94366666666676,
+          "event_recall": 0.5669642857142857,
+          "total_energy_consumption": 11.945839999999997,
+          "mean_aoi": 4.199652777777778,
+          "sample_action_fraction": 0.2378472222222222
+        },
+        {
+          "environment_seed": 209,
+          "raw_episode_reward": 116.41199999999996,
+          "event_recall": 0.6394557823129252,
+          "total_energy_consumption": 10.695839999999999,
+          "mean_aoi": 4.735243055555555,
+          "sample_action_fraction": 0.21614583333333334
+        },
+        {
+          "environment_seed": 210,
+          "raw_episode_reward": 155.31666666666666,
+          "event_recall": 0.6197183098591549,
+          "total_energy_consumption": 12.895840000000021,
+          "mean_aoi": 4.7421875,
+          "sample_action_fraction": 0.2595486111111111
+        }
+      ],
+      "mean_reward": 155.89339999999999,
+      "mean_event_recall": 0.604693309853348,
+      "mean_energy": 12.120840000000026,
+      "mean_aoi": 5.330815972222223
+    }
+  },
+  "variants": [
+    {
+      "variant": "static_ptq_entropy_per_tensor",
+      "label": "Static PTQ \u00b7 KL/Entropy \u00b7 per-tensor (shipped)",
+      "family": "static_ptq",
+      "spec": {
+        "calibrate_method": "Entropy",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": false
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_static_ptq_entropy_per_tensor.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 52.06,
+      "compression_ratio": 2.25,
+      "quantization_seconds": 0.07,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.007478,
+        "max_q_value_error": 0.131009,
+        "mean_absolute_error_hidden_state": 0.007148,
+        "max_hidden_state_error": 0.085905,
+        "action_concordance_percentage": 99.7
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.00781,
+        "max_q_value_error": 0.285919,
+        "mean_absolute_error_hidden_state": 0.007245,
+        "max_hidden_state_error": 0.060546,
+        "action_concordance_percentage": 99.5
+      },
+      "calibration_source": "synthetic",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 222.5516666666666,
+            "event_recall": 0.630188679245283,
+            "total_energy_consumption": 13.045840000000146,
+            "mean_aoi": 6.21875,
+            "sample_action_fraction": 0.2604166666666667
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 106.1946666666666,
+            "event_recall": 0.5017182130584192,
+            "total_energy_consumption": 11.895840000000073,
+            "mean_aoi": 7.515625,
+            "sample_action_fraction": 0.24913194444444445
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 126.0996666666666,
+            "event_recall": 0.5601851851851852,
+            "total_energy_consumption": 10.445839999999999,
+            "mean_aoi": 8.448784722222221,
+            "sample_action_fraction": 0.2065972222222222
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 105.99900000000001,
+            "event_recall": 0.5714285714285714,
+            "total_energy_consumption": 11.09584,
+            "mean_aoi": 5.681423611111111,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 174.82833333333326,
+            "event_recall": 0.5968992248062015,
+            "total_energy_consumption": 12.795840000000078,
+            "mean_aoi": 5.287326388888889,
+            "sample_action_fraction": 0.2734375
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 103.90400000000004,
+            "event_recall": 0.525,
+            "total_energy_consumption": 10.89583999999996,
+            "mean_aoi": 7.461805555555555,
+            "sample_action_fraction": 0.21788194444444445
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 105.76833333333327,
+            "event_recall": 0.5775401069518716,
+            "total_energy_consumption": 10.695840000000016,
+            "mean_aoi": 7.027777777777778,
+            "sample_action_fraction": 0.2170138888888889
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 64.02333333333331,
+            "event_recall": 0.49107142857142855,
+            "total_energy_consumption": 10.74583999999998,
+            "mean_aoi": 5.167534722222222,
+            "sample_action_fraction": 0.21180555555555555
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 107.15099999999995,
+            "event_recall": 0.6190476190476191,
+            "total_energy_consumption": 10.345839999999997,
+            "mean_aoi": 4.964409722222222,
+            "sample_action_fraction": 0.203125
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 112.43699999999993,
+            "event_recall": 0.5633802816901409,
+            "total_energy_consumption": 12.145840000000021,
+            "mean_aoi": 5.767361111111111,
+            "sample_action_fraction": 0.24479166666666666
+          }
+        ],
+        "mean_reward": 122.89569999999995,
+        "mean_event_recall": 0.563645930998472,
+        "mean_energy": 11.410840000000027,
+        "mean_aoi": 6.35407986111111,
+        "reward_delta_vs_float": -32.9977,
+        "reward_delta_min": -62.9203,
+        "reward_delta_max": 16.036,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    },
+    {
+      "variant": "static_ptq_minmax",
+      "label": "Static PTQ \u00b7 MinMax",
+      "family": "static_ptq",
+      "spec": {
+        "calibrate_method": "MinMax",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": false
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_static_ptq_minmax.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 52.06,
+      "compression_ratio": 2.25,
+      "quantization_seconds": 0.09,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.007478,
+        "max_q_value_error": 0.131009,
+        "mean_absolute_error_hidden_state": 0.007148,
+        "max_hidden_state_error": 0.085905,
+        "action_concordance_percentage": 99.7
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.00781,
+        "max_q_value_error": 0.285919,
+        "mean_absolute_error_hidden_state": 0.007245,
+        "max_hidden_state_error": 0.060546,
+        "action_concordance_percentage": 99.5
+      },
+      "calibration_source": "synthetic",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 222.5516666666666,
+            "event_recall": 0.630188679245283,
+            "total_energy_consumption": 13.045840000000146,
+            "mean_aoi": 6.21875,
+            "sample_action_fraction": 0.2604166666666667
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 106.1946666666666,
+            "event_recall": 0.5017182130584192,
+            "total_energy_consumption": 11.895840000000073,
+            "mean_aoi": 7.515625,
+            "sample_action_fraction": 0.24913194444444445
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 126.0996666666666,
+            "event_recall": 0.5601851851851852,
+            "total_energy_consumption": 10.445839999999999,
+            "mean_aoi": 8.448784722222221,
+            "sample_action_fraction": 0.2065972222222222
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 105.99900000000001,
+            "event_recall": 0.5714285714285714,
+            "total_energy_consumption": 11.09584,
+            "mean_aoi": 5.681423611111111,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 174.82833333333326,
+            "event_recall": 0.5968992248062015,
+            "total_energy_consumption": 12.795840000000078,
+            "mean_aoi": 5.287326388888889,
+            "sample_action_fraction": 0.2734375
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 103.90400000000004,
+            "event_recall": 0.525,
+            "total_energy_consumption": 10.89583999999996,
+            "mean_aoi": 7.461805555555555,
+            "sample_action_fraction": 0.21788194444444445
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 105.76833333333327,
+            "event_recall": 0.5775401069518716,
+            "total_energy_consumption": 10.695840000000016,
+            "mean_aoi": 7.027777777777778,
+            "sample_action_fraction": 0.2170138888888889
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 64.02333333333331,
+            "event_recall": 0.49107142857142855,
+            "total_energy_consumption": 10.74583999999998,
+            "mean_aoi": 5.167534722222222,
+            "sample_action_fraction": 0.21180555555555555
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 107.15099999999995,
+            "event_recall": 0.6190476190476191,
+            "total_energy_consumption": 10.345839999999997,
+            "mean_aoi": 4.964409722222222,
+            "sample_action_fraction": 0.203125
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 112.43699999999993,
+            "event_recall": 0.5633802816901409,
+            "total_energy_consumption": 12.145840000000021,
+            "mean_aoi": 5.767361111111111,
+            "sample_action_fraction": 0.24479166666666666
+          }
+        ],
+        "mean_reward": 122.89569999999995,
+        "mean_event_recall": 0.563645930998472,
+        "mean_energy": 11.410840000000027,
+        "mean_aoi": 6.35407986111111,
+        "reward_delta_vs_float": -32.9977,
+        "reward_delta_min": -62.9203,
+        "reward_delta_max": 16.036,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    },
+    {
+      "variant": "static_ptq_percentile",
+      "label": "Static PTQ \u00b7 Percentile 99.99",
+      "family": "static_ptq",
+      "spec": {
+        "calibrate_method": "Percentile",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": false
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_static_ptq_percentile.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 52.06,
+      "compression_ratio": 2.25,
+      "quantization_seconds": 0.06,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.007164,
+        "max_q_value_error": 0.131009,
+        "mean_absolute_error_hidden_state": 0.00703,
+        "max_hidden_state_error": 0.123259,
+        "action_concordance_percentage": 99.7
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.007885,
+        "max_q_value_error": 0.285919,
+        "mean_absolute_error_hidden_state": 0.007107,
+        "max_hidden_state_error": 0.069526,
+        "action_concordance_percentage": 99.65
+      },
+      "calibration_source": "synthetic",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 228.61666666666656,
+            "event_recall": 0.6377358490566037,
+            "total_energy_consumption": 13.145840000000149,
+            "mean_aoi": 6.162326388888889,
+            "sample_action_fraction": 0.2604166666666667
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 102.68166666666659,
+            "event_recall": 0.49828178694158076,
+            "total_energy_consumption": 11.845840000000067,
+            "mean_aoi": 7.387152777777778,
+            "sample_action_fraction": 0.25
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 125.80266666666658,
+            "event_recall": 0.5601851851851852,
+            "total_energy_consumption": 10.39584,
+            "mean_aoi": 8.880208333333334,
+            "sample_action_fraction": 0.2048611111111111
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 107.14300000000004,
+            "event_recall": 0.5714285714285714,
+            "total_energy_consumption": 11.19584,
+            "mean_aoi": 5.374131944444445,
+            "sample_action_fraction": 0.22135416666666666
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 183.50433333333334,
+            "event_recall": 0.6046511627906976,
+            "total_energy_consumption": 12.74584000000008,
+            "mean_aoi": 5.308159722222222,
+            "sample_action_fraction": 0.2717013888888889
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 106.60500000000006,
+            "event_recall": 0.5291666666666667,
+            "total_energy_consumption": 10.995839999999978,
+            "mean_aoi": 7.651909722222222,
+            "sample_action_fraction": 0.21875
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 110.13633333333324,
+            "event_recall": 0.5828877005347594,
+            "total_energy_consumption": 10.745839999999994,
+            "mean_aoi": 6.96875,
+            "sample_action_fraction": 0.21875
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 55.149666666666654,
+            "event_recall": 0.48214285714285715,
+            "total_energy_consumption": 10.845839999999985,
+            "mean_aoi": 5.271701388888889,
+            "sample_action_fraction": 0.2126736111111111
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 106.99399999999994,
+            "event_recall": 0.6190476190476191,
+            "total_energy_consumption": 10.44584,
+            "mean_aoi": 4.840277777777778,
+            "sample_action_fraction": 0.20572916666666666
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 112.57599999999994,
+            "event_recall": 0.5633802816901409,
+            "total_energy_consumption": 12.045840000000014,
+            "mean_aoi": 5.822916666666667,
+            "sample_action_fraction": 0.24305555555555555
+          }
+        ],
+        "mean_reward": 123.9209333333333,
+        "mean_event_recall": 0.5648907680484683,
+        "mean_energy": 11.440840000000026,
+        "mean_aoi": 6.366753472222223,
+        "reward_delta_vs_float": -31.9725,
+        "reward_delta_min": -71.794,
+        "reward_delta_max": 22.101,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    },
+    {
+      "variant": "static_ptq_entropy_per_channel",
+      "label": "Static PTQ \u00b7 KL/Entropy \u00b7 per-channel weights",
+      "family": "static_ptq",
+      "spec": {
+        "calibrate_method": "Entropy",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": true
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_static_ptq_entropy_per_channel.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 57.89,
+      "compression_ratio": 2.02,
+      "quantization_seconds": 0.08,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.007334,
+        "max_q_value_error": 0.131009,
+        "mean_absolute_error_hidden_state": 0.006569,
+        "max_hidden_state_error": 0.067456,
+        "action_concordance_percentage": 99.5
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.007682,
+        "max_q_value_error": 0.285919,
+        "mean_absolute_error_hidden_state": 0.006653,
+        "max_hidden_state_error": 0.060546,
+        "action_concordance_percentage": 99.26
+      },
+      "calibration_source": "synthetic",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 220.93466666666657,
+            "event_recall": 0.630188679245283,
+            "total_energy_consumption": 13.24584000000016,
+            "mean_aoi": 6.417534722222222,
+            "sample_action_fraction": 0.2638888888888889
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 102.21766666666659,
+            "event_recall": 0.49828178694158076,
+            "total_energy_consumption": 11.945840000000073,
+            "mean_aoi": 7.659722222222222,
+            "sample_action_fraction": 0.2517361111111111
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 121.71333333333325,
+            "event_recall": 0.5555555555555556,
+            "total_energy_consumption": 10.545840000000007,
+            "mean_aoi": 8.84375,
+            "sample_action_fraction": 0.2074652777777778
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 106.539,
+            "event_recall": 0.5714285714285714,
+            "total_energy_consumption": 11.095839999999999,
+            "mean_aoi": 5.646701388888889,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 174.25833333333327,
+            "event_recall": 0.5968992248062015,
+            "total_energy_consumption": 12.845840000000079,
+            "mean_aoi": 5.261284722222222,
+            "sample_action_fraction": 0.2743055555555556
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 106.51900000000008,
+            "event_recall": 0.5291666666666667,
+            "total_energy_consumption": 11.045839999999984,
+            "mean_aoi": 7.639756944444445,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 105.0853333333332,
+            "event_recall": 0.5775401069518716,
+            "total_energy_consumption": 10.745840000000015,
+            "mean_aoi": 7.013020833333333,
+            "sample_action_fraction": 0.21875
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 59.02666666666665,
+            "event_recall": 0.48660714285714285,
+            "total_energy_consumption": 10.945840000000016,
+            "mean_aoi": 5.204861111111111,
+            "sample_action_fraction": 0.2144097222222222
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 106.57799999999995,
+            "event_recall": 0.6190476190476191,
+            "total_energy_consumption": 10.695840000000002,
+            "mean_aoi": 4.767361111111111,
+            "sample_action_fraction": 0.21006944444444445
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 107.22399999999996,
+            "event_recall": 0.5586854460093896,
+            "total_energy_consumption": 12.095840000000011,
+            "mean_aoi": 6.041666666666667,
+            "sample_action_fraction": 0.2439236111111111
+          }
+        ],
+        "mean_reward": 121.00959999999993,
+        "mean_event_recall": 0.5623400799509882,
+        "mean_energy": 11.520840000000035,
+        "mean_aoi": 6.4495659722222225,
+        "reward_delta_vs_float": -34.8838,
+        "reward_delta_min": -67.917,
+        "reward_delta_max": 14.419,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    },
+    {
+      "variant": "static_ptq_entropy_symmetric_act",
+      "label": "Static PTQ \u00b7 KL/Entropy \u00b7 int8 (symmetric) activations",
+      "family": "static_ptq",
+      "spec": {
+        "calibrate_method": "Entropy",
+        "activation_type": "QInt8",
+        "weight_type": "QInt8",
+        "per_channel": false
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_static_ptq_entropy_symmetric_act.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 52.16,
+      "compression_ratio": 2.24,
+      "quantization_seconds": 0.07,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.007478,
+        "max_q_value_error": 0.131009,
+        "mean_absolute_error_hidden_state": 0.007148,
+        "max_hidden_state_error": 0.085905,
+        "action_concordance_percentage": 99.7
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.00781,
+        "max_q_value_error": 0.285919,
+        "mean_absolute_error_hidden_state": 0.007245,
+        "max_hidden_state_error": 0.060546,
+        "action_concordance_percentage": 99.5
+      },
+      "calibration_source": "synthetic",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 222.5516666666666,
+            "event_recall": 0.630188679245283,
+            "total_energy_consumption": 13.045840000000146,
+            "mean_aoi": 6.21875,
+            "sample_action_fraction": 0.2604166666666667
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 106.1946666666666,
+            "event_recall": 0.5017182130584192,
+            "total_energy_consumption": 11.895840000000073,
+            "mean_aoi": 7.515625,
+            "sample_action_fraction": 0.24913194444444445
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 126.0996666666666,
+            "event_recall": 0.5601851851851852,
+            "total_energy_consumption": 10.445839999999999,
+            "mean_aoi": 8.448784722222221,
+            "sample_action_fraction": 0.2065972222222222
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 105.99900000000001,
+            "event_recall": 0.5714285714285714,
+            "total_energy_consumption": 11.09584,
+            "mean_aoi": 5.681423611111111,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 174.82833333333326,
+            "event_recall": 0.5968992248062015,
+            "total_energy_consumption": 12.795840000000078,
+            "mean_aoi": 5.287326388888889,
+            "sample_action_fraction": 0.2734375
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 103.90400000000004,
+            "event_recall": 0.525,
+            "total_energy_consumption": 10.89583999999996,
+            "mean_aoi": 7.461805555555555,
+            "sample_action_fraction": 0.21788194444444445
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 105.76833333333327,
+            "event_recall": 0.5775401069518716,
+            "total_energy_consumption": 10.695840000000016,
+            "mean_aoi": 7.027777777777778,
+            "sample_action_fraction": 0.2170138888888889
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 64.02333333333331,
+            "event_recall": 0.49107142857142855,
+            "total_energy_consumption": 10.74583999999998,
+            "mean_aoi": 5.167534722222222,
+            "sample_action_fraction": 0.21180555555555555
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 107.15099999999995,
+            "event_recall": 0.6190476190476191,
+            "total_energy_consumption": 10.345839999999997,
+            "mean_aoi": 4.964409722222222,
+            "sample_action_fraction": 0.203125
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 112.43699999999993,
+            "event_recall": 0.5633802816901409,
+            "total_energy_consumption": 12.145840000000021,
+            "mean_aoi": 5.767361111111111,
+            "sample_action_fraction": 0.24479166666666666
+          }
+        ],
+        "mean_reward": 122.89569999999995,
+        "mean_event_recall": 0.563645930998472,
+        "mean_energy": 11.410840000000027,
+        "mean_aoi": 6.35407986111111,
+        "reward_delta_vs_float": -32.9977,
+        "reward_delta_min": -62.9203,
+        "reward_delta_max": 16.036,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    },
+    {
+      "variant": "static_ptq_entropy_env_calibrated",
+      "label": "Static PTQ \u00b7 KL/Entropy \u00b7 calibrated on real environment trajectories",
+      "family": "static_ptq",
+      "spec": {
+        "calibrate_method": "Entropy",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": false,
+        "calibration_source": "environment"
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_static_ptq_entropy_env_calibrated.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 52.06,
+      "compression_ratio": 2.25,
+      "quantization_seconds": 0.52,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.008712,
+        "max_q_value_error": 0.045447,
+        "mean_absolute_error_hidden_state": 0.007866,
+        "max_hidden_state_error": 0.16533,
+        "action_concordance_percentage": 99.45
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.009838,
+        "max_q_value_error": 0.186264,
+        "mean_absolute_error_hidden_state": 0.00795,
+        "max_hidden_state_error": 0.133171,
+        "action_concordance_percentage": 99.65
+      },
+      "calibration_source": "environment",
+      "calibration_env_seeds": [
+        9001,
+        9002,
+        9003,
+        9004,
+        9005
+      ],
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 205.54666666666665,
+            "event_recall": 0.6150943396226415,
+            "total_energy_consumption": 13.395840000000126,
+            "mean_aoi": 5.168402777777778,
+            "sample_action_fraction": 0.2708333333333333
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 150.49300000000002,
+            "event_recall": 0.5429553264604811,
+            "total_energy_consumption": 12.79584000000004,
+            "mean_aoi": 6.042534722222222,
+            "sample_action_fraction": 0.2699652777777778
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 161.23933333333335,
+            "event_recall": 0.6064814814814815,
+            "total_energy_consumption": 11.195840000000018,
+            "mean_aoi": 7.378472222222222,
+            "sample_action_fraction": 0.2204861111111111
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 136.68166666666667,
+            "event_recall": 0.6122448979591837,
+            "total_energy_consumption": 12.045840000000009,
+            "mean_aoi": 4.209201388888889,
+            "sample_action_fraction": 0.2361111111111111
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 196.28066666666675,
+            "event_recall": 0.6201550387596899,
+            "total_energy_consumption": 13.445840000000068,
+            "mean_aoi": 4.085069444444445,
+            "sample_action_fraction": 0.2881944444444444
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 156.30699999999996,
+            "event_recall": 0.5833333333333334,
+            "total_energy_consumption": 12.095839999999987,
+            "mean_aoi": 5.884548611111111,
+            "sample_action_fraction": 0.24305555555555555
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 150.78699999999995,
+            "event_recall": 0.6417112299465241,
+            "total_energy_consumption": 11.245840000000024,
+            "mean_aoi": 6.467013888888889,
+            "sample_action_fraction": 0.2326388888888889
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 126.3086666666667,
+            "event_recall": 0.5669642857142857,
+            "total_energy_consumption": 11.995839999999998,
+            "mean_aoi": 4.315104166666667,
+            "sample_action_fraction": 0.2378472222222222
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 114.63899999999995,
+            "event_recall": 0.6394557823129252,
+            "total_energy_consumption": 10.895840000000007,
+            "mean_aoi": 4.625,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 152.89266666666666,
+            "event_recall": 0.6150234741784038,
+            "total_energy_consumption": 12.84584000000002,
+            "mean_aoi": 4.763020833333333,
+            "sample_action_fraction": 0.2586805555555556
+          }
+        ],
+        "mean_reward": 155.11756666666668,
+        "mean_event_recall": 0.604341918976895,
+        "mean_energy": 12.195840000000029,
+        "mean_aoi": 5.293836805555556,
+        "reward_delta_vs_float": -0.7758,
+        "reward_delta_min": -3.2223,
+        "reward_delta_max": 2.839,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 1
+      }
+    },
+    {
+      "variant": "dynamic",
+      "label": "Dynamic quantization \u00b7 int8 weights, runtime activation ranges",
+      "family": "dynamic",
+      "spec": {
+        "weight_type": "QInt8"
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_dynamic.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 41.34,
+      "compression_ratio": 2.83,
+      "quantization_seconds": 0.01,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.003925,
+        "max_q_value_error": 0.01701,
+        "mean_absolute_error_hidden_state": 0.003422,
+        "max_hidden_state_error": 0.020066,
+        "action_concordance_percentage": 99.95
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.004448,
+        "max_q_value_error": 0.016415,
+        "mean_absolute_error_hidden_state": 0.003573,
+        "max_hidden_state_error": 0.021549,
+        "action_concordance_percentage": 99.9
+      },
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 206.4636666666666,
+            "event_recall": 0.6150943396226415,
+            "total_energy_consumption": 13.345840000000118,
+            "mean_aoi": 5.151041666666667,
+            "sample_action_fraction": 0.2673611111111111
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 152.38199999999998,
+            "event_recall": 0.5429553264604811,
+            "total_energy_consumption": 12.645840000000039,
+            "mean_aoi": 6.095486111111111,
+            "sample_action_fraction": 0.2682291666666667
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 161.3033333333334,
+            "event_recall": 0.6064814814814815,
+            "total_energy_consumption": 11.195840000000015,
+            "mean_aoi": 7.149305555555555,
+            "sample_action_fraction": 0.2222222222222222
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 135.80766666666668,
+            "event_recall": 0.6122448979591837,
+            "total_energy_consumption": 11.895839999999994,
+            "mean_aoi": 4.360243055555555,
+            "sample_action_fraction": 0.23350694444444445
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 196.87166666666675,
+            "event_recall": 0.6201550387596899,
+            "total_energy_consumption": 13.395840000000067,
+            "mean_aoi": 4.092881944444445,
+            "sample_action_fraction": 0.2873263888888889
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 159.18099999999998,
+            "event_recall": 0.5875,
+            "total_energy_consumption": 11.945839999999984,
+            "mean_aoi": 6.0390625,
+            "sample_action_fraction": 0.2404513888888889
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 147.9479999999999,
+            "event_recall": 0.6363636363636364,
+            "total_energy_consumption": 11.145840000000016,
+            "mean_aoi": 6.500868055555555,
+            "sample_action_fraction": 0.2309027777777778
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 122.76266666666673,
+            "event_recall": 0.5625,
+            "total_energy_consumption": 11.895839999999994,
+            "mean_aoi": 4.317708333333333,
+            "sample_action_fraction": 0.2361111111111111
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 116.41199999999996,
+            "event_recall": 0.6394557823129252,
+            "total_energy_consumption": 10.695839999999999,
+            "mean_aoi": 4.735243055555555,
+            "sample_action_fraction": 0.21614583333333334
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 152.72166666666666,
+            "event_recall": 0.6150234741784038,
+            "total_energy_consumption": 12.895840000000021,
+            "mean_aoi": 4.824652777777778,
+            "sample_action_fraction": 0.2595486111111111
+          }
+        ],
+        "mean_reward": 155.18536666666665,
+        "mean_event_recall": 0.6037773977138443,
+        "mean_energy": 12.105840000000025,
+        "mean_aoi": 5.326649305555557,
+        "reward_delta_vs_float": -0.708,
+        "reward_delta_min": -4.181,
+        "reward_delta_max": 0.09,
+        "seeds_with_identical_reward": 3,
+        "seeds_with_identical_sample_fraction": 4
+      }
+    },
+    {
+      "variant": "fp16",
+      "label": "FP16 weight storage \u00b7 fp32 compute",
+      "family": "fp16",
+      "spec": {},
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_fp16.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 67.21,
+      "compression_ratio": 1.74,
+      "quantization_seconds": 0.0,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.000104,
+        "max_q_value_error": 0.000322,
+        "mean_absolute_error_hidden_state": 4.3e-05,
+        "max_hidden_state_error": 0.000226,
+        "action_concordance_percentage": 100.0
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.000109,
+        "max_q_value_error": 0.00033,
+        "mean_absolute_error_hidden_state": 4.4e-05,
+        "max_hidden_state_error": 0.000324,
+        "action_concordance_percentage": 100.0
+      },
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 206.51566666666662,
+            "event_recall": 0.6150943396226415,
+            "total_energy_consumption": 13.29584000000012,
+            "mean_aoi": 5.1953125,
+            "sample_action_fraction": 0.2664930555555556
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 152.29199999999997,
+            "event_recall": 0.5429553264604811,
+            "total_energy_consumption": 12.695840000000038,
+            "mean_aoi": 6.086805555555555,
+            "sample_action_fraction": 0.2690972222222222
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 161.3313333333333,
+            "event_recall": 0.6064814814814815,
+            "total_energy_consumption": 11.195840000000015,
+            "mean_aoi": 7.385416666666667,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 135.77366666666666,
+            "event_recall": 0.6122448979591837,
+            "total_energy_consumption": 11.99584000000001,
+            "mean_aoi": 4.216145833333333,
+            "sample_action_fraction": 0.23524305555555555
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 196.87166666666675,
+            "event_recall": 0.6201550387596899,
+            "total_energy_consumption": 13.395840000000067,
+            "mean_aoi": 4.092881944444445,
+            "sample_action_fraction": 0.2873263888888889
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 159.52933333333343,
+            "event_recall": 0.5875,
+            "total_energy_consumption": 11.945839999999984,
+            "mean_aoi": 6.153645833333333,
+            "sample_action_fraction": 0.24131944444444445
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 147.9479999999999,
+            "event_recall": 0.6363636363636364,
+            "total_energy_consumption": 11.145840000000016,
+            "mean_aoi": 6.500868055555555,
+            "sample_action_fraction": 0.2309027777777778
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 126.94366666666676,
+            "event_recall": 0.5669642857142857,
+            "total_energy_consumption": 11.945839999999997,
+            "mean_aoi": 4.199652777777778,
+            "sample_action_fraction": 0.2378472222222222
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 116.41199999999996,
+            "event_recall": 0.6394557823129252,
+            "total_energy_consumption": 10.695839999999999,
+            "mean_aoi": 4.735243055555555,
+            "sample_action_fraction": 0.21614583333333334
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 155.31666666666666,
+            "event_recall": 0.6197183098591549,
+            "total_energy_consumption": 12.895840000000021,
+            "mean_aoi": 4.7421875,
+            "sample_action_fraction": 0.2595486111111111
+          }
+        ],
+        "mean_reward": 155.89339999999999,
+        "mean_event_recall": 0.604693309853348,
+        "mean_energy": 12.120840000000026,
+        "mean_aoi": 5.330815972222223,
+        "reward_delta_vs_float": 0.0,
+        "reward_delta_min": 0.0,
+        "reward_delta_max": 0.0,
+        "seeds_with_identical_reward": 10,
+        "seeds_with_identical_sample_fraction": 10
+      }
+    },
+    {
+      "variant": "qat_distillation",
+      "label": "QAT (distillation fine-tune) \u2192 Static PTQ \u00b7 KL/Entropy",
+      "family": "qat_distillation",
+      "spec": {
+        "calibrate_method": "Entropy",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": false
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_qat_distillation.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 40.98,
+      "compression_ratio": 2.85,
+      "quantization_seconds": 7.01,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.007951,
+        "max_q_value_error": 0.131009,
+        "mean_absolute_error_hidden_state": 0.006523,
+        "max_hidden_state_error": 0.067736,
+        "action_concordance_percentage": 99.5
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.008494,
+        "max_q_value_error": 0.285919,
+        "mean_absolute_error_hidden_state": 0.00654,
+        "max_hidden_state_error": 0.067781,
+        "action_concordance_percentage": 99.6
+      },
+      "qat": {
+        "weights_changed": true,
+        "steps": 300,
+        "sequence_count": 32,
+        "steps_per_sequence": 20,
+        "learning_rate": 0.0001,
+        "loss_first": 0.005987100303173065,
+        "loss_last": 8.908709423849359e-05,
+        "distillation_source": "synthetic"
+      },
+      "calibration_source": "synthetic",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 221.34066666666658,
+            "event_recall": 0.630188679245283,
+            "total_energy_consumption": 13.19584000000015,
+            "mean_aoi": 6.141493055555555,
+            "sample_action_fraction": 0.2630208333333333
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 106.04266666666663,
+            "event_recall": 0.5017182130584192,
+            "total_energy_consumption": 11.895840000000065,
+            "mean_aoi": 7.439236111111111,
+            "sample_action_fraction": 0.2508680555555556
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 127.86833333333327,
+            "event_recall": 0.5601851851851852,
+            "total_energy_consumption": 10.44584000000001,
+            "mean_aoi": 7.880208333333333,
+            "sample_action_fraction": 0.2065972222222222
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 107.13800000000002,
+            "event_recall": 0.5714285714285714,
+            "total_energy_consumption": 11.09584,
+            "mean_aoi": 5.560763888888889,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 170.45333333333343,
+            "event_recall": 0.5930232558139535,
+            "total_energy_consumption": 12.79584000000008,
+            "mean_aoi": 5.186631944444445,
+            "sample_action_fraction": 0.2734375
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 111.83600000000008,
+            "event_recall": 0.5333333333333333,
+            "total_energy_consumption": 10.995839999999976,
+            "mean_aoi": 7.352430555555555,
+            "sample_action_fraction": 0.21961805555555555
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 105.59133333333325,
+            "event_recall": 0.5775401069518716,
+            "total_energy_consumption": 10.745840000000024,
+            "mean_aoi": 7.0078125,
+            "sample_action_fraction": 0.21875
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 59.15166666666665,
+            "event_recall": 0.48660714285714285,
+            "total_energy_consumption": 10.84583999999999,
+            "mean_aoi": 5.269965277777778,
+            "sample_action_fraction": 0.2126736111111111
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 108.32000000000004,
+            "event_recall": 0.6190476190476191,
+            "total_energy_consumption": 10.445840000000002,
+            "mean_aoi": 4.901041666666667,
+            "sample_action_fraction": 0.2065972222222222
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 112.43699999999993,
+            "event_recall": 0.5633802816901409,
+            "total_energy_consumption": 12.145840000000021,
+            "mean_aoi": 5.767361111111111,
+            "sample_action_fraction": 0.24479166666666666
+          }
+        ],
+        "mean_reward": 123.01789999999998,
+        "mean_event_recall": 0.5636452388611521,
+        "mean_energy": 11.460840000000031,
+        "mean_aoi": 6.250694444444444,
+        "reward_delta_vs_float": -32.8755,
+        "reward_delta_min": -67.792,
+        "reward_delta_max": 14.825,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    },
+    {
+      "variant": "qat_distillation_env",
+      "label": "QAT distilled on real trajectories \u2192 Static PTQ \u00b7 KL/Entropy \u00b7 env-calibrated",
+      "family": "qat_distillation",
+      "spec": {
+        "calibrate_method": "Entropy",
+        "activation_type": "QUInt8",
+        "weight_type": "QInt8",
+        "per_channel": false,
+        "distillation_source": "environment",
+        "calibration_source": "environment"
+      },
+      "model_path": "hardware_eval/quant_variants/qmix_seed101_qat_distillation_env.onnx",
+      "float32_file_size_kb": 116.92,
+      "file_size_kb": 40.98,
+      "compression_ratio": 2.85,
+      "quantization_seconds": 93.27,
+      "fidelity": {
+        "test_sequence_count": 100,
+        "test_steps_per_sequence": 20,
+        "test_samples_evaluated": 2000,
+        "mean_absolute_error_q_values": 0.016891,
+        "max_q_value_error": 0.056848,
+        "mean_absolute_error_hidden_state": 0.008075,
+        "max_hidden_state_error": 0.189938,
+        "action_concordance_percentage": 99.35
+      },
+      "fidelity_long_horizon": {
+        "test_sequence_count": 7,
+        "test_steps_per_sequence": 288,
+        "test_samples_evaluated": 2016,
+        "mean_absolute_error_q_values": 0.020078,
+        "max_q_value_error": 0.196889,
+        "mean_absolute_error_hidden_state": 0.008645,
+        "max_hidden_state_error": 0.145138,
+        "action_concordance_percentage": 99.06
+      },
+      "qat": {
+        "weights_changed": true,
+        "steps": 300,
+        "sequence_count": 20,
+        "steps_per_sequence": 288,
+        "learning_rate": 0.0001,
+        "loss_first": 0.0011942478595301509,
+        "loss_last": 0.0009399019181728363,
+        "distillation_source": "environment"
+      },
+      "calibration_source": "environment",
+      "calibration_samples": 500,
+      "environment": {
+        "scenario": "volatile",
+        "regime": "coordinated",
+        "seeds": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210
+        ],
+        "rows": [
+          {
+            "environment_seed": 201,
+            "raw_episode_reward": 208.90566666666658,
+            "event_recall": 0.6188679245283019,
+            "total_energy_consumption": 13.645840000000124,
+            "mean_aoi": 4.591145833333333,
+            "sample_action_fraction": 0.2734375
+          },
+          {
+            "environment_seed": 202,
+            "raw_episode_reward": 146.651,
+            "event_recall": 0.5395189003436426,
+            "total_energy_consumption": 13.045840000000045,
+            "mean_aoi": 6.033854166666667,
+            "sample_action_fraction": 0.2751736111111111
+          },
+          {
+            "environment_seed": 203,
+            "raw_episode_reward": 157.4463333333334,
+            "event_recall": 0.6018518518518519,
+            "total_energy_consumption": 11.395840000000028,
+            "mean_aoi": 7.026909722222222,
+            "sample_action_fraction": 0.2265625
+          },
+          {
+            "environment_seed": 204,
+            "raw_episode_reward": 133.21666666666667,
+            "event_recall": 0.6071428571428571,
+            "total_energy_consumption": 12.145840000000039,
+            "mean_aoi": 4.181423611111111,
+            "sample_action_fraction": 0.2361111111111111
+          },
+          {
+            "environment_seed": 205,
+            "raw_episode_reward": 196.62666666666675,
+            "event_recall": 0.6201550387596899,
+            "total_energy_consumption": 13.495840000000067,
+            "mean_aoi": 4.131944444444445,
+            "sample_action_fraction": 0.2890625
+          },
+          {
+            "environment_seed": 206,
+            "raw_episode_reward": 155.50233333333333,
+            "event_recall": 0.5833333333333334,
+            "total_energy_consumption": 12.295839999999998,
+            "mean_aoi": 6.009548611111111,
+            "sample_action_fraction": 0.24739583333333334
+          },
+          {
+            "environment_seed": 207,
+            "raw_episode_reward": 149.89899999999994,
+            "event_recall": 0.6417112299465241,
+            "total_energy_consumption": 11.59584000000003,
+            "mean_aoi": 5.756944444444445,
+            "sample_action_fraction": 0.2387152777777778
+          },
+          {
+            "environment_seed": 208,
+            "raw_episode_reward": 121.8736666666667,
+            "event_recall": 0.5625,
+            "total_energy_consumption": 12.195840000000011,
+            "mean_aoi": 4.046006944444445,
+            "sample_action_fraction": 0.2421875
+          },
+          {
+            "environment_seed": 209,
+            "raw_episode_reward": 114.27699999999997,
+            "event_recall": 0.6394557823129252,
+            "total_energy_consumption": 11.095840000000013,
+            "mean_aoi": 4.505208333333333,
+            "sample_action_fraction": 0.22395833333333334
+          },
+          {
+            "environment_seed": 210,
+            "raw_episode_reward": 150.75833333333335,
+            "event_recall": 0.6150234741784038,
+            "total_energy_consumption": 12.995840000000047,
+            "mean_aoi": 4.678819444444445,
+            "sample_action_fraction": 0.2621527777777778
+          }
+        ],
+        "mean_reward": 153.51566666666668,
+        "mean_event_recall": 0.6029560392397529,
+        "mean_energy": 12.39084000000004,
+        "mean_aoi": 5.096180555555555,
+        "reward_delta_vs_float": -2.3777,
+        "reward_delta_min": -5.641,
+        "reward_delta_max": 2.39,
+        "seeds_with_identical_reward": 0,
+        "seeds_with_identical_sample_fraction": 0
+      }
+    }
+  ]
+}

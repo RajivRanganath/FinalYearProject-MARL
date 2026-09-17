@@ -23,3 +23,5 @@ results/final/*/reward_components.csv
 
 # PyTorch models
 *.th
+# Regenerable quantization comparison models (hardware_eval/compare_quantization.py)
+hardware_eval/quant_variants/

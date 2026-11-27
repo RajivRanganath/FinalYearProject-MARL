@@ -710,6 +710,8 @@ def _key_findings(report: Dict[str, Any]) -> str:
     rows = report["variants"]; by = {r["variant"]: r for r in rows}
     n_seeds = len(report["protocol"]["environment_seeds"])
     shipped = rows[0]
+    n_worse = sum(q["raw_episode_reward"] < f["raw_episode_reward"] for q, f in
+                  zip(shipped["environment"]["rows"], report["float_reference"]["environment"]["rows"]))
     sd = shipped["environment"]["reward_delta_vs_float"]; sc = shipped["fidelity"]["action_concordance_percentage"]
     float_reward = report["float_reference"]["environment"]["mean_reward"]
     ranked = sorted((r for r in rows if r["family"] != "fp16"), key=lambda r: abs(r["environment"]["reward_delta_vs_float"]))
@@ -720,7 +722,7 @@ def _key_findings(report: Dict[str, Any]) -> str:
     out: List[str] = ["\n## Key findings\n\n"]
     out.append(
         f"1. **The shipped method (`{shipped['variant']}`) scores {sc}% action concordance on the synthetic fidelity test yet "
-        f"loses {abs(sd):.2f} reward per episode ({sd / float_reward * 100:+.1f}%) in the environment**, on {n_seeds}/{n_seeds} seeds. "
+        f"loses {abs(sd):.2f} reward per episode ({sd / float_reward * 100:+.1f}%) in the environment**, on {n_worse}/{n_seeds} seeds. "
         "The synthetic test is calibrated and evaluated on the same sampler, so it cannot see this.\n"
     )
     if synthetic_static:

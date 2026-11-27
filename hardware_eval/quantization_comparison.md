@@ -25,7 +25,7 @@ QAT fine-tune (`qat_distillation_env`, environment data): 300 steps × 20 sequen
 
 ## Key findings
 
-1. **The shipped method (`static_ptq_entropy_per_tensor`) scores 99.7% action concordance on the synthetic fidelity test yet loses 33.00 reward per episode (-21.2%) in the environment**, on 10/10 seeds. The synthetic test is calibrated and evaluated on the same sampler, so it cannot see this.
+1. **The shipped method (`static_ptq_entropy_per_tensor`) scores 99.7% action concordance on the synthetic fidelity test yet loses 33.00 reward per episode (-21.2%) in the environment**, on 9/10 seeds. The synthetic test is calibrated and evaluated on the same sampler, so it cannot see this.
 2. **Calibration method is not the lever.** Every synthetic-calibrated static variant (MinMax, Percentile, per-channel, symmetric activations) lands between -34.88 and -31.97; the choice of KL vs MinMax vs Percentile changes nothing material.
 3. **Calibration data is the lever.** The same static PTQ calibrated on real environment trajectories instead of the synthetic sampler moves from -33.00 to -0.78, with the same file size. The synthetic sampler does not cover the deployed activation ranges, and fixed static ranges then clip.
 4. **Dynamic quantization sidesteps the problem** (-0.71, 41.34 KB, 2.83×) because activation ranges are computed per inference; the cost is that MatMulInteger + DynamicQuantizeLinear must be supported by the target runtime.

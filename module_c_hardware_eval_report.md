@@ -255,7 +255,7 @@ The database was expanded on 2026-09-17 from the original four candidates to **1
 
 **Findings (computed in the report, not transcribed):**
 
-1. The shipped static PTQ scores 99.7% on the synthetic test yet loses **33.00 reward per episode (-21.2%)** in the simulation on 10/10 seeds. The synthetic test calibrates and scores on the same sampler, so it is blind to this.
+1. The shipped static PTQ scores 99.7% on the synthetic test yet loses **33.00 reward per episode (-21.2%)** in the simulation on 9/10 seeds. The synthetic test calibrates and scores on the same sampler, so it is blind to this.
 2. Calibration **method** is not the lever: KL, MinMax, Percentile, per-channel and symmetric-activation variants all land between -34.88 and -31.97 (KL and MinMax produce byte-identical scales on this model).
 3. Calibration **data** is the lever: the same quantizer calibrated on recorded environment trajectories (seeds [9001, 9002, 9003, 9004, 9005], outside every protocol partition) recovers to -0.78 at the same size.
 4. Dynamic quantization reaches -0.71 at 41.34 KB (2.83×) because activation ranges are computed per inference; it needs `MatMulInteger` support on the target runtime.

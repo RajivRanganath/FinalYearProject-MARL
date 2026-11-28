@@ -1,0 +1,138 @@
+{
+  "artifacts": [],
+  "command": "my_main",
+  "experiment": {
+    "base_dir": "/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src",
+    "dependencies": [
+      "numpy==2.5.2",
+      "pyyaml==5.3.1",
+      "sacred==0.8.7",
+      "torch==2.13.0"
+    ],
+    "mainfile": "main.py",
+    "name": "pymarl",
+    "repositories": [
+      {
+        "commit": "bb00cbfd65027800a468b8103481015341122bc6",
+        "dirty": true,
+        "url": "git@github.com:RajivRanganath/FinalYearProject-MARL.git"
+      },
+      {
+        "commit": "bb00cbfd65027800a468b8103481015341122bc6",
+        "dirty": true,
+        "url": "git@github.com:RajivRanganath/FinalYearProject-MARL.git"
+      },
+      {
+        "commit": "bb00cbfd65027800a468b8103481015341122bc6",
+        "dirty": true,
+        "url": "git@github.com:RajivRanganath/FinalYearProject-MARL.git"
+      }
+    ],
+    "sources": [
+      [
+        "main.py",
+        "_sources/main_754e3e09e8f78daf878b90824fef8fe3.py"
+      ],
+      [
+        "run.py",
+        "_sources/run_826a700cb1b97fa77b0c21be22055a8e.py"
+      ],
+      [
+        "utils/logging.py",
+        "_sources/logging_80685d67fab61f6e71e93fbe28085531.py"
+      ]
+    ]
+  },
+  "heartbeat": "2026-11-28T06:40:20.777270",
+  "host": {
+    "ENV": {},
+    "cpu": "Apple M4",
+    "hostname": "Rajivs-MacBook-Air.local",
+    "os": [
+      "Darwin",
+      "macOS-15.7.7-arm64-arm-64bit"
+    ],
+    "python_version": "3.12.13"
+  },
+  "meta": {
+    "command": "my_main",
+    "config_updates": {
+      "batch_size": 4,
+      "batch_size_run": 4,
+      "buffer_size": 4,
+      "env_args": {
+        "ablation": "full",
+        "map_name": "iot_coordinated_n4",
+        "mask_neighbor_signal": true,
+        "num_agents": 4,
+        "regime": "coordinated",
+        "scenario": "volatile"
+      },
+      "gamma": 0.95,
+      "hidden_dim": 64,
+      "local_results_path": "/Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n4/mappo/seed103/20261128T063424.544845Z",
+      "lr": 0.0003,
+      "obs_agent_id": false,
+      "save_model": true,
+      "save_model_interval": 18000,
+      "seed": 103,
+      "t_max": 180000,
+      "test_interval": 18000,
+      "test_nepisode": 4,
+      "use_cuda": false
+    },
+    "named_configs": [],
+    "options": {
+      "--beat-interval": null,
+      "--capture": null,
+      "--comment": null,
+      "--debug": false,
+      "--enforce_clean": false,
+      "--file_storage": null,
+      "--force": false,
+      "--help": false,
+      "--id": null,
+      "--loglevel": null,
+      "--mongo_db": null,
+      "--name": null,
+      "--pdb": false,
+      "--print-config": false,
+      "--priority": null,
+      "--queue": false,
+      "--s3": null,
+      "--sql": null,
+      "--tiny_db": null,
+      "--unobserved": false,
+      "COMMAND": null,
+      "UPDATE": [
+        "seed=103",
+        "t_max=180000",
+        "lr=0.0003",
+        "gamma=0.95",
+        "use_cuda=False",
+        "hidden_dim=64",
+        "batch_size_run=4",
+        "batch_size=4",
+        "buffer_size=4",
+        "test_nepisode=4",
+        "save_model=True",
+        "save_model_interval=18000",
+        "test_interval=18000",
+        "env_args.scenario=volatile",
+        "env_args.regime=coordinated",
+        "env_args.ablation=full",
+        "env_args.mask_neighbor_signal=True",
+        "env_args.map_name=iot_coordinated_n4",
+        "obs_agent_id=False",
+        "local_results_path=/Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n4/mappo/seed103/20261128T063424.544845Z",
+        "env_args.num_agents=4"
+      ],
+      "help": false,
+      "with": true
+    }
+  },
+  "resources": [],
+  "result": null,
+  "start_time": "2026-11-28T06:34:29.481897",
+  "status": "RUNNING"
+}

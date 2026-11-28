@@ -1,0 +1,562 @@
+/Users/rajiv/Desktop/FinalYearProject-MARL/venv/lib/python3.12/site-packages/sacred/dependencies.py:11: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/envs/gymma.py:23: UserWarning: VMAS is not installed, so these environments will not be available! To install, run `pip install 'vmas[gymnasium]'`
+  warnings.warn(
+[DEBUG 11:57:16] git.cmd Popen(['git', 'version'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'version'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.util sys.platform='darwin', git_executable='git'
+[DEBUG 11:57:17] git.cmd Popen(['git', 'diff', '--cached', '--abbrev=40', '--full-index', '--raw'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'diff', '--abbrev=40', '--full-index', '--raw'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=<valid stream>, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.util sys.platform='darwin', git_executable='git'
+[DEBUG 11:57:17] git.cmd Popen(['git', 'diff', '--cached', '--abbrev=40', '--full-index', '--raw'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'diff', '--abbrev=40', '--full-index', '--raw'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=<valid stream>, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.util sys.platform='darwin', git_executable='git'
+[DEBUG 11:57:17] git.cmd Popen(['git', 'diff', '--cached', '--abbrev=40', '--full-index', '--raw'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'diff', '--abbrev=40', '--full-index', '--raw'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=None, shell=False, universal_newlines=False)
+[DEBUG 11:57:17] git.cmd Popen(['git', 'cat-file', '--batch-check'], cwd=/Users/rajiv/Desktop/FinalYearProject-MARL, stdin=<valid stream>, shell=False, universal_newlines=False)
+[INFO 11:57:17] root Saving to FileStorageObserver in results/sacred.
+[DEBUG 11:57:17] pymarl Using capture mode "fd"
+[INFO 11:57:17] pymarl Running command 'my_main'
+[INFO 11:57:17] pymarl Started run with ID "3"
+[DEBUG 11:57:17] pymarl Starting Heartbeat
+[DEBUG 11:57:17] my_main Started
+[INFO 11:57:17] my_main Experiment Parameters:
+[INFO 11:57:17] my_main 
+
+{   'action_selector': 'epsilon_greedy',
+    'add_value_last_step': True,
+    'agent': 'rnn',
+    'agent_output_type': 'q',
+    'batch_size': 32,
+    'batch_size_run': 1,
+    'buffer_cpu_only': True,
+    'buffer_size': 1000,
+    'checkpoint_path': '',
+    'common_reward': True,
+    'double_q': True,
+    'env': 'iot',
+    'env_args': {   'ablation': 'full',
+                    'map_name': 'iot_coordinated_n8',
+                    'mask_neighbor_signal': True,
+                    'num_agents': 8,
+                    'regime': 'coordinated',
+                    'scenario': 'volatile',
+                    'seed': 102},
+    'epsilon_anneal_time': 125999,
+    'epsilon_finish': 0.02,
+    'epsilon_start': 1.0,
+    'evaluate': False,
+    'evaluation_epsilon': 0.0,
+    'gamma': 0.95,
+    'grad_norm_clip': 10,
+    'hidden_dim': 64,
+    'hypergroup': None,
+    'hypernet_embed': 64,
+    'hypernet_layers': 2,
+    'label': 'default_label',
+    'learner': 'q_learner',
+    'learner_log_interval': 5000,
+    'load_step': 0,
+    'local_results_path': '/Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z',
+    'log_interval': 5000,
+    'lr': 0.0003,
+    'mac': 'basic_mac',
+    'mixer': 'qmix',
+    'mixing_embed_dim': 32,
+    'name': 'qmix',
+    'obs_agent_id': False,
+    'obs_individual_obs': False,
+    'obs_last_action': False,
+    'optim_alpha': 0.99,
+    'optim_eps': 1e-05,
+    'render': False,
+    'repeat_id': 1,
+    'reward_scalarisation': 'sum',
+    'runner': 'episode',
+    'runner_log_interval': 5000,
+    'save_model': True,
+    'save_model_interval': 18000,
+    'save_replay': False,
+    'seed': 102,
+    'standardise_returns': False,
+    'standardise_rewards': False,
+    't_max': 180000,
+    'target_update_interval_or_tau': 0.01,
+    'test_greedy': True,
+    'test_interval': 18000,
+    'test_nepisode': 10,
+    'updates_per_episode': 2,
+    'use_cuda': False,
+    'use_rnn': True,
+    'use_tensorboard': False,
+    'use_wandb': False,
+    'wandb_mode': 'offline',
+    'wandb_project': None,
+    'wandb_save_model': False,
+    'wandb_team': None}
+
+[INFO 11:57:20] my_main Beginning training for 180000 timesteps
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/components/episode_buffer.py:93: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:355.)
+  target["filled"][slices] = 1
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/components/episode_buffer.py:105: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:355.)
+  self._check_safe_view(v, target[k][_slices])
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/components/episode_buffer.py:106: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:355.)
+  target[k][_slices] = v.view_as(target[k][_slices])
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/components/episode_buffer.py:110: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:355.)
+  v = target[k][_slices]
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/components/episode_buffer.py:113: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:355.)
+  target[new_k][_slices] = v.view_as(target[new_k][_slices])
+[INFO 11:57:20] my_main t_env: 288 / 180000
+[INFO 11:57:20] my_main Estimated time left: 6 seconds. Time passed: 0 seconds
+[INFO 11:57:27] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/288
+[INFO 11:57:36] my_main Recent Stats | t_env:       5184 | Episode:       18
+channel_block_fraction_mean:  0.2083	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   1.0000
+event_fraction_mean:       0.2127	network_coverage_mean:     0.7914	return_mean:             -458.3315	return_std:                0.0000
+reward_aoi_mean:          -9.8470	reward_capture_mean:     218.0000	reward_channel_contention_mean:-48.0000	reward_coverage_mean:     67.9155
+reward_miss_mean:        -571.5000	reward_redundancy_mean:  -63.5000	reward_rejection_mean:     0.0000	reward_sample_energy_mean:-51.4000
+sample_fraction_mean:      0.2231	sample_request_fraction_mean:  0.4314	test_channel_block_fraction_mean:  0.0095	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1972	test_network_coverage_mean:  0.6251	test_return_mean:        -747.9135
+test_return_std:         144.3235	test_reward_aoi_mean:    -101.2331	test_reward_capture_mean: 22.4000	test_reward_channel_contention_mean: -2.1900
+test_reward_coverage_mean:  5.8396	test_reward_miss_mean:   -664.8000	test_reward_redundancy_mean: -3.9500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -3.9800	test_sample_fraction_mean:  0.0173	test_sample_request_fraction_mean:  0.0268	
+/Users/rajiv/Desktop/FinalYearProject-MARL/training/epymarl/src/components/episode_buffer.py:152: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:355.)
+  new_data.transition_data[k] = v[item]
+[INFO 11:57:55] my_main Recent Stats | t_env:      10368 | Episode:       36
+channel_block_fraction_mean:  0.2050	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.9597
+event_fraction_mean:       0.2049	grad_norm:                15.7396	loss:                      6.6086	network_coverage_mean:     0.7997
+q_sample_minus_sleep_mean: -0.0271	q_sample_minus_sleep_std:  0.0576	q_taken_mean:              0.0228	return_mean:             -454.5880
+return_std:               31.5842	reward_aoi_mean:         -10.2677	reward_capture_mean:     205.7222	reward_channel_contention_mean:-47.2389
+reward_coverage_mean:     63.7603	reward_miss_mean:        -553.7083	reward_redundancy_mean:  -61.6667	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-51.1889	sample_fraction_mean:      0.2222	sample_request_fraction_mean:  0.4272	target_mean:              -0.1597
+target_std:                2.1341	td_error_abs:              1.6256	test_channel_block_fraction_mean:  0.0095	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1972	test_network_coverage_mean:  0.6251	test_return_mean:        -747.9135
+test_return_std:         144.3235	test_reward_aoi_mean:    -101.2331	test_reward_capture_mean: 22.4000	test_reward_channel_contention_mean: -2.1900
+test_reward_coverage_mean:  5.8396	test_reward_miss_mean:   -664.8000	test_reward_redundancy_mean: -3.9500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -3.9800	test_sample_fraction_mean:  0.0173	test_sample_request_fraction_mean:  0.0268	
+[INFO 11:58:36] my_main Recent Stats | t_env:      15552 | Episode:       54
+channel_block_fraction_mean:  0.2018	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.9194
+event_fraction_mean:       0.1997	grad_norm:                 9.2719	loss:                      5.0177	network_coverage_mean:     0.8061
+q_sample_minus_sleep_mean:  0.0257	q_sample_minus_sleep_std:  0.0775	q_taken_mean:             -0.0790	return_mean:             -443.3994
+return_std:               40.9171	reward_aoi_mean:         -10.4514	reward_capture_mean:     201.8889	reward_channel_contention_mean:-46.4944
+reward_coverage_mean:     62.6890	reward_miss_mean:        -538.5833	reward_redundancy_mean:  -61.3056	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-51.1426	sample_fraction_mean:      0.2220	sample_request_fraction_mean:  0.4238	target_mean:              -0.1733
+target_std:                2.1037	td_error_abs:              1.4240	test_channel_block_fraction_mean:  0.0095	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1972	test_network_coverage_mean:  0.6251	test_return_mean:        -747.9135
+test_return_std:         144.3235	test_reward_aoi_mean:    -101.2331	test_reward_capture_mean: 22.4000	test_reward_channel_contention_mean: -2.1900
+test_reward_coverage_mean:  5.8396	test_reward_miss_mean:   -664.8000	test_reward_redundancy_mean: -3.9500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -3.9800	test_sample_fraction_mean:  0.0173	test_sample_request_fraction_mean:  0.0268	
+[INFO 11:59:00] my_main t_env: 18432 / 180000
+[INFO 11:59:00] my_main Estimated time left: 14 minutes, 43 seconds. Time passed: 1 minutes, 39 seconds
+[INFO 11:59:06] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/18432
+[INFO 11:59:27] my_main Recent Stats | t_env:      20736 | Episode:       72
+channel_block_fraction_mean:  0.2045	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.8790
+event_fraction_mean:       0.1957	grad_norm:                 6.6589	loss:                      4.2009	network_coverage_mean:     0.8084
+q_sample_minus_sleep_mean: -0.0107	q_sample_minus_sleep_std:  0.0991	q_taken_mean:             -0.1303	return_mean:             -436.1563
+return_std:               47.2764	reward_aoi_mean:         -10.4887	reward_capture_mean:     199.3056	reward_channel_contention_mean:-47.1194
+reward_coverage_mean:     61.7199	reward_miss_mean:        -526.8333	reward_redundancy_mean:  -61.5556	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-51.1847	sample_fraction_mean:      0.2222	sample_request_fraction_mean:  0.4267	target_mean:              -0.1910
+target_std:                2.1218	td_error_abs:              1.3071	test_channel_block_fraction_mean:  0.0123	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1906	test_network_coverage_mean:  0.6549	test_return_mean:        -674.6261
+test_return_std:         125.9435	test_reward_aoi_mean:    -94.6527	test_reward_capture_mean: 46.6000	test_reward_channel_contention_mean: -2.8450
+test_reward_coverage_mean: 12.7666	test_reward_miss_mean:   -623.7000	test_reward_redundancy_mean: -5.6750	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -7.1200	test_sample_fraction_mean:  0.0309	test_sample_request_fraction_mean:  0.0433	
+[INFO 12:00:10] my_main Recent Stats | t_env:      25920 | Episode:       90
+channel_block_fraction_mean:  0.2003	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.8387
+event_fraction_mean:       0.1910	grad_norm:                 5.1947	loss:                      3.7306	network_coverage_mean:     0.8125
+q_sample_minus_sleep_mean: -0.0150	q_sample_minus_sleep_std:  0.1139	q_taken_mean:             -0.1598	return_mean:             -428.5534
+return_std:               52.1625	reward_aoi_mean:         -10.5697	reward_capture_mean:     194.1778	reward_channel_contention_mean:-46.1489
+reward_coverage_mean:     60.2552	reward_miss_mean:        -514.3667	reward_redundancy_mean:  -60.8000	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-51.1011	sample_fraction_mean:      0.2218	sample_request_fraction_mean:  0.4221	target_mean:              -0.2053
+target_std:                2.1526	td_error_abs:              1.2341	test_channel_block_fraction_mean:  0.0123	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1906	test_network_coverage_mean:  0.6549	test_return_mean:        -674.6261
+test_return_std:         125.9435	test_reward_aoi_mean:    -94.6527	test_reward_capture_mean: 46.6000	test_reward_channel_contention_mean: -2.8450
+test_reward_coverage_mean: 12.7666	test_reward_miss_mean:   -623.7000	test_reward_redundancy_mean: -5.6750	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -7.1200	test_sample_fraction_mean:  0.0309	test_sample_request_fraction_mean:  0.0433	
+[INFO 12:01:00] my_main Recent Stats | t_env:      31104 | Episode:      108
+channel_block_fraction_mean:  0.1952	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.7984
+event_fraction_mean:       0.1878	grad_norm:                 4.7251	loss:                      3.4514	network_coverage_mean:     0.8170
+q_sample_minus_sleep_mean: -0.0225	q_sample_minus_sleep_std:  0.1299	q_taken_mean:             -0.1813	return_mean:             -416.3928
+return_std:               61.4530	reward_aoi_mean:         -10.7506	reward_capture_mean:     194.2000	reward_channel_contention_mean:-44.9800
+reward_coverage_mean:     59.2111	reward_miss_mean:        -503.4667	reward_redundancy_mean:  -59.5889	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-51.0178	sample_fraction_mean:      0.2214	sample_request_fraction_mean:  0.4167	target_mean:              -0.2167
+target_std:                2.2006	td_error_abs:              1.1933	test_channel_block_fraction_mean:  0.0123	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1906	test_network_coverage_mean:  0.6549	test_return_mean:        -674.6261
+test_return_std:         125.9435	test_reward_aoi_mean:    -94.6527	test_reward_capture_mean: 46.6000	test_reward_channel_contention_mean: -2.8450
+test_reward_coverage_mean: 12.7666	test_reward_miss_mean:   -623.7000	test_reward_redundancy_mean: -5.6750	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -7.1200	test_sample_fraction_mean:  0.0309	test_sample_request_fraction_mean:  0.0433	
+[INFO 12:01:54] my_main Recent Stats | t_env:      36288 | Episode:      126
+channel_block_fraction_mean:  0.1889	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.7581
+event_fraction_mean:       0.1844	grad_norm:                 2.0885	loss:                      2.6483	network_coverage_mean:     0.8208
+q_sample_minus_sleep_mean: -0.0361	q_sample_minus_sleep_std:  0.1604	q_taken_mean:             -0.2428	return_mean:             -398.7658
+return_std:               61.2459	reward_aoi_mean:         -10.7920	reward_capture_mean:     196.0889	reward_channel_contention_mean:-43.5278
+reward_coverage_mean:     59.1707	reward_miss_mean:        -490.2000	reward_redundancy_mean:  -58.6444	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-50.8611	sample_fraction_mean:      0.2208	sample_request_fraction_mean:  0.4097	target_mean:              -0.2439
+target_std:                2.2928	td_error_abs:              1.0860	test_channel_block_fraction_mean:  0.0123	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1906	test_network_coverage_mean:  0.6549	test_return_mean:        -674.6261
+test_return_std:         125.9435	test_reward_aoi_mean:    -94.6527	test_reward_capture_mean: 46.6000	test_reward_channel_contention_mean: -2.8450
+test_reward_coverage_mean: 12.7666	test_reward_miss_mean:   -623.7000	test_reward_redundancy_mean: -5.6750	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean: -7.1200	test_sample_fraction_mean:  0.0309	test_sample_request_fraction_mean:  0.0433	
+[INFO 12:01:57] my_main t_env: 36576 / 180000
+[INFO 12:01:57] my_main Estimated time left: 23 minutes, 17 seconds. Time passed: 4 minutes, 36 seconds
+[INFO 12:02:02] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/36576
+[INFO 12:02:42] my_main Recent Stats | t_env:      41472 | Episode:      144
+channel_block_fraction_mean:  0.1820	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.7178
+event_fraction_mean:       0.1853	grad_norm:                 1.7142	loss:                      2.5655	network_coverage_mean:     0.8234
+q_sample_minus_sleep_mean: -0.0711	q_sample_minus_sleep_std:  0.1851	q_taken_mean:             -0.2701	return_mean:             -381.9624
+return_std:               60.2620	reward_aoi_mean:         -10.6989	reward_capture_mean:     205.1333	reward_channel_contention_mean:-41.9300
+reward_coverage_mean:     60.0853	reward_miss_mean:        -486.6000	reward_redundancy_mean:  -57.2389	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-50.7133	sample_fraction_mean:      0.2201	sample_request_fraction_mean:  0.4021	target_mean:              -0.2703
+target_std:                2.4415	td_error_abs:              1.0770	test_channel_block_fraction_mean:  0.0328	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1834	test_network_coverage_mean:  0.7305	test_return_mean:        -477.1209
+test_return_std:          97.5200	test_reward_aoi_mean:    -68.5899	test_reward_capture_mean:131.0667	test_reward_channel_contention_mean: -7.5500
+test_reward_coverage_mean: 31.2556	test_reward_miss_mean:   -535.5000	test_reward_redundancy_mean:-12.6167	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-15.1867	test_sample_fraction_mean:  0.0659	test_sample_request_fraction_mean:  0.0987	
+[INFO 12:03:30] my_main Recent Stats | t_env:      46656 | Episode:      162
+channel_block_fraction_mean:  0.1705	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.6774
+event_fraction_mean:       0.1879	grad_norm:                 1.6657	loss:                      2.6865	network_coverage_mean:     0.8244
+q_sample_minus_sleep_mean: -0.0768	q_sample_minus_sleep_std:  0.2019	q_taken_mean:             -0.2870	return_mean:             -366.8225
+return_std:               52.0680	reward_aoi_mean:         -10.6814	reward_capture_mean:     215.4000	reward_channel_contention_mean:-39.2844
+reward_coverage_mean:     61.4167	reward_miss_mean:        -487.9167	reward_redundancy_mean:  -55.3778	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-50.3789	sample_fraction_mean:      0.2187	sample_request_fraction_mean:  0.3892	target_mean:              -0.2895
+target_std:                2.5834	td_error_abs:              1.1018	test_channel_block_fraction_mean:  0.0328	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1834	test_network_coverage_mean:  0.7305	test_return_mean:        -477.1209
+test_return_std:          97.5200	test_reward_aoi_mean:    -68.5899	test_reward_capture_mean:131.0667	test_reward_channel_contention_mean: -7.5500
+test_reward_coverage_mean: 31.2556	test_reward_miss_mean:   -535.5000	test_reward_redundancy_mean:-12.6167	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-15.1867	test_sample_fraction_mean:  0.0659	test_sample_request_fraction_mean:  0.0987	
+[INFO 12:04:13] my_main Recent Stats | t_env:      51840 | Episode:      180
+channel_block_fraction_mean:  0.1630	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.6371
+event_fraction_mean:       0.1932	grad_norm:                 2.1560	loss:                      2.9058	network_coverage_mean:     0.8238
+q_sample_minus_sleep_mean: -0.0936	q_sample_minus_sleep_std:  0.2165	q_taken_mean:             -0.3060	return_mean:             -353.2514
+return_std:               51.0186	reward_aoi_mean:         -10.5300	reward_capture_mean:     230.1556	reward_channel_contention_mean:-37.5478
+reward_coverage_mean:     64.1697	reward_miss_mean:        -495.1333	reward_redundancy_mean:  -54.1944	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-50.1711	sample_fraction_mean:      0.2178	sample_request_fraction_mean:  0.3807	target_mean:              -0.3072
+target_std:                2.7610	td_error_abs:              1.1501	test_channel_block_fraction_mean:  0.0328	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1834	test_network_coverage_mean:  0.7305	test_return_mean:        -477.1209
+test_return_std:          97.5200	test_reward_aoi_mean:    -68.5899	test_reward_capture_mean:131.0667	test_reward_channel_contention_mean: -7.5500
+test_reward_coverage_mean: 31.2556	test_reward_miss_mean:   -535.5000	test_reward_redundancy_mean:-12.6167	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-15.1867	test_sample_fraction_mean:  0.0659	test_sample_request_fraction_mean:  0.0987	
+[INFO 12:04:38] my_main t_env: 54720 / 180000
+[INFO 12:04:38] my_main Estimated time left: 18 minutes, 37 seconds. Time passed: 7 minutes, 18 seconds
+[INFO 12:04:45] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/54720
+[INFO 12:05:07] my_main Recent Stats | t_env:      57024 | Episode:      198
+channel_block_fraction_mean:  0.1544	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.5968
+event_fraction_mean:       0.1938	grad_norm:                 1.7546	loss:                      3.1611	network_coverage_mean:     0.8267
+q_sample_minus_sleep_mean: -0.1060	q_sample_minus_sleep_std:  0.2242	q_taken_mean:             -0.3211	return_mean:             -335.0314
+return_std:               51.6965	reward_aoi_mean:         -10.4161	reward_capture_mean:     238.8667	reward_channel_contention_mean:-35.5644
+reward_coverage_mean:     65.2325	reward_miss_mean:        -490.5500	reward_redundancy_mean:  -52.7389	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-49.8611	sample_fraction_mean:      0.2164	sample_request_fraction_mean:  0.3708	target_mean:              -0.3235
+target_std:                2.9195	td_error_abs:              1.1978	test_channel_block_fraction_mean:  0.0464	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.7642	test_return_mean:        -381.7339
+test_return_std:          80.6247	test_reward_aoi_mean:    -55.1096	test_reward_capture_mean:187.7000	test_reward_channel_contention_mean:-10.6825
+test_reward_coverage_mean: 43.7182	test_reward_miss_mean:   -511.1250	test_reward_redundancy_mean:-16.5500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-19.6850	test_sample_fraction_mean:  0.0854	test_sample_request_fraction_mean:  0.1318	
+[INFO 12:05:56] my_main Recent Stats | t_env:      62208 | Episode:      216
+channel_block_fraction_mean:  0.1473	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.5565
+event_fraction_mean:       0.1974	grad_norm:                 1.5197	loss:                      3.4681	network_coverage_mean:     0.8284
+q_sample_minus_sleep_mean: -0.1111	q_sample_minus_sleep_std:  0.2293	q_taken_mean:             -0.3349	return_mean:             -318.9747
+return_std:               51.5890	reward_aoi_mean:         -10.2597	reward_capture_mean:     252.1111	reward_channel_contention_mean:-33.9322
+reward_coverage_mean:     67.1028	reward_miss_mean:        -493.2167	reward_redundancy_mean:  -51.2000	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-49.5800	sample_fraction_mean:      0.2152	sample_request_fraction_mean:  0.3625	target_mean:              -0.3347
+target_std:                3.0816	td_error_abs:              1.2484	test_channel_block_fraction_mean:  0.0464	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.7642	test_return_mean:        -381.7339
+test_return_std:          80.6247	test_reward_aoi_mean:    -55.1096	test_reward_capture_mean:187.7000	test_reward_channel_contention_mean:-10.6825
+test_reward_coverage_mean: 43.7182	test_reward_miss_mean:   -511.1250	test_reward_redundancy_mean:-16.5500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-19.6850	test_sample_fraction_mean:  0.0854	test_sample_request_fraction_mean:  0.1318	
+[INFO 12:06:43] my_main Recent Stats | t_env:      67392 | Episode:      234
+channel_block_fraction_mean:  0.1402	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.5162
+event_fraction_mean:       0.1957	grad_norm:                 1.6861	loss:                      3.7564	network_coverage_mean:     0.8301
+q_sample_minus_sleep_mean: -0.1173	q_sample_minus_sleep_std:  0.2333	q_taken_mean:             -0.3457	return_mean:             -307.2885
+return_std:               51.0488	reward_aoi_mean:         -10.2499	reward_capture_mean:     253.6222	reward_channel_contention_mean:-32.3111
+reward_coverage_mean:     66.8192	reward_miss_mean:        -486.1833	reward_redundancy_mean:  -49.8889	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-49.0967	sample_fraction_mean:      0.2131	sample_request_fraction_mean:  0.3533	target_mean:              -0.3460
+target_std:                3.2511	td_error_abs:              1.2937	test_channel_block_fraction_mean:  0.0464	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.7642	test_return_mean:        -381.7339
+test_return_std:          80.6247	test_reward_aoi_mean:    -55.1096	test_reward_capture_mean:187.7000	test_reward_channel_contention_mean:-10.6825
+test_reward_coverage_mean: 43.7182	test_reward_miss_mean:   -511.1250	test_reward_redundancy_mean:-16.5500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-19.6850	test_sample_fraction_mean:  0.0854	test_sample_request_fraction_mean:  0.1318	
+[INFO 12:07:32] my_main Recent Stats | t_env:      72576 | Episode:      252
+channel_block_fraction_mean:  0.1325	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.4758
+event_fraction_mean:       0.1913	grad_norm:                 2.1156	loss:                      4.0966	network_coverage_mean:     0.8355
+q_sample_minus_sleep_mean: -0.1224	q_sample_minus_sleep_std:  0.2368	q_taken_mean:             -0.3582	return_mean:             -291.2690
+return_std:               56.0416	reward_aoi_mean:         -10.1638	reward_capture_mean:     252.3111	reward_channel_contention_mean:-30.5344
+reward_coverage_mean:     65.9715	reward_miss_mean:        -471.9333	reward_redundancy_mean:  -48.2556	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-48.6644	sample_fraction_mean:      0.2112	sample_request_fraction_mean:  0.3437	target_mean:              -0.3559
+target_std:                3.4245	td_error_abs:              1.3445	test_channel_block_fraction_mean:  0.0464	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.7642	test_return_mean:        -381.7339
+test_return_std:          80.6247	test_reward_aoi_mean:    -55.1096	test_reward_capture_mean:187.7000	test_reward_channel_contention_mean:-10.6825
+test_reward_coverage_mean: 43.7182	test_reward_miss_mean:   -511.1250	test_reward_redundancy_mean:-16.5500	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-19.6850	test_sample_fraction_mean:  0.0854	test_sample_request_fraction_mean:  0.1318	
+[INFO 12:07:34] my_main t_env: 72864 / 180000
+[INFO 12:07:34] my_main Estimated time left: 17 minutes, 19 seconds. Time passed: 10 minutes, 14 seconds
+[INFO 12:07:40] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/72864
+[INFO 12:08:24] my_main Recent Stats | t_env:      77760 | Episode:      270
+channel_block_fraction_mean:  0.1267	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.4355
+event_fraction_mean:       0.1896	grad_norm:                 1.8150	loss:                      4.4389	network_coverage_mean:     0.8387
+q_sample_minus_sleep_mean: -0.1261	q_sample_minus_sleep_std:  0.2416	q_taken_mean:             -0.3663	return_mean:             -274.3529
+return_std:               53.0498	reward_aoi_mean:         -10.1834	reward_capture_mean:     256.6667	reward_channel_contention_mean:-29.1867
+reward_coverage_mean:     66.1105	reward_miss_mean:        -462.7333	reward_redundancy_mean:  -46.9556	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-48.0711	sample_fraction_mean:      0.2086	sample_request_fraction_mean:  0.3353	target_mean:              -0.3649
+target_std:                3.5774	td_error_abs:              1.3868	test_channel_block_fraction_mean:  0.0511	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1843	test_network_coverage_mean:  0.7888	test_return_mean:        -318.1453
+test_return_std:          71.4694	test_reward_aoi_mean:    -47.2629	test_reward_capture_mean:210.8400	test_reward_channel_contention_mean:-11.7680
+test_reward_coverage_mean: 48.8276	test_reward_miss_mean:   -478.9500	test_reward_redundancy_mean:-18.1000	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-21.7320	test_sample_fraction_mean:  0.0943	test_sample_request_fraction_mean:  0.1454	
+[INFO 12:09:18] my_main Recent Stats | t_env:      82944 | Episode:      288
+channel_block_fraction_mean:  0.1206	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.3952
+event_fraction_mean:       0.1882	grad_norm:                 2.8558	loss:                      4.6837	network_coverage_mean:     0.8421
+q_sample_minus_sleep_mean: -0.1350	q_sample_minus_sleep_std:  0.2461	q_taken_mean:             -0.3698	return_mean:             -255.5586
+return_std:               51.7376	reward_aoi_mean:         -10.1971	reward_capture_mean:     262.2222	reward_channel_contention_mean:-27.7811
+reward_coverage_mean:     66.8040	reward_miss_mean:        -453.6167	reward_redundancy_mean:  -45.5611	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-47.4289	sample_fraction_mean:      0.2059	sample_request_fraction_mean:  0.3264	target_mean:              -0.3716
+target_std:                3.6967	td_error_abs:              1.4180	test_channel_block_fraction_mean:  0.0511	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1843	test_network_coverage_mean:  0.7888	test_return_mean:        -318.1453
+test_return_std:          71.4694	test_reward_aoi_mean:    -47.2629	test_reward_capture_mean:210.8400	test_reward_channel_contention_mean:-11.7680
+test_reward_coverage_mean: 48.8276	test_reward_miss_mean:   -478.9500	test_reward_redundancy_mean:-18.1000	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-21.7320	test_sample_fraction_mean:  0.0943	test_sample_request_fraction_mean:  0.1454	
+[INFO 12:10:04] my_main Recent Stats | t_env:      88128 | Episode:      306
+channel_block_fraction_mean:  0.1135	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.3549
+event_fraction_mean:       0.1849	grad_norm:                 2.9697	loss:                      4.9812	network_coverage_mean:     0.8458
+q_sample_minus_sleep_mean: -0.1424	q_sample_minus_sleep_std:  0.2526	q_taken_mean:             -0.3798	return_mean:             -241.6505
+return_std:               53.2460	reward_aoi_mean:         -10.2483	reward_capture_mean:     261.6000	reward_channel_contention_mean:-26.1422
+reward_coverage_mean:     66.5444	reward_miss_mean:        -442.7167	reward_redundancy_mean:  -44.0167	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-46.6711	sample_fraction_mean:      0.2026	sample_request_fraction_mean:  0.3160	target_mean:              -0.3817
+target_std:                3.8409	td_error_abs:              1.4584	test_channel_block_fraction_mean:  0.0511	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1843	test_network_coverage_mean:  0.7888	test_return_mean:        -318.1453
+test_return_std:          71.4694	test_reward_aoi_mean:    -47.2629	test_reward_capture_mean:210.8400	test_reward_channel_contention_mean:-11.7680
+test_reward_coverage_mean: 48.8276	test_reward_miss_mean:   -478.9500	test_reward_redundancy_mean:-18.1000	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-21.7320	test_sample_fraction_mean:  0.0943	test_sample_request_fraction_mean:  0.1454	
+[INFO 12:10:26] my_main t_env: 91008 / 180000
+[INFO 12:10:26] my_main Estimated time left: 14 minutes, 1 seconds. Time passed: 13 minutes, 6 seconds
+[INFO 12:10:31] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/91008
+[INFO 12:10:49] my_main Recent Stats | t_env:      93312 | Episode:      324
+channel_block_fraction_mean:  0.1077	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.3146
+event_fraction_mean:       0.1845	grad_norm:                 3.0878	loss:                      5.2813	network_coverage_mean:     0.8486
+q_sample_minus_sleep_mean: -0.1519	q_sample_minus_sleep_std:  0.2590	q_taken_mean:             -0.3867	return_mean:             -224.0414
+return_std:               48.9604	reward_aoi_mean:         -10.3190	reward_capture_mean:     268.0889	reward_channel_contention_mean:-24.8078
+reward_coverage_mean:     67.8198	reward_miss_mean:        -436.6167	reward_redundancy_mean:  -42.2556	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-45.9511	sample_fraction_mean:      0.1994	sample_request_fraction_mean:  0.3071	target_mean:              -0.3889
+target_std:                3.9342	td_error_abs:              1.4947	test_channel_block_fraction_mean:  0.0621	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1779	test_network_coverage_mean:  0.8404	test_return_mean:        -181.8146
+test_return_std:          48.9168	test_reward_aoi_mean:    -30.7858	test_reward_capture_mean:266.1600	test_reward_channel_contention_mean:-14.3180
+test_reward_coverage_mean: 61.2052	test_reward_miss_mean:   -415.2600	test_reward_redundancy_mean:-21.8300	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-26.9860	test_sample_fraction_mean:  0.1171	test_sample_request_fraction_mean:  0.1793	
+[INFO 12:11:28] my_main Recent Stats | t_env:      98496 | Episode:      342
+channel_block_fraction_mean:  0.1031	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.2742
+event_fraction_mean:       0.1886	grad_norm:                 3.6579	loss:                      5.3706	network_coverage_mean:     0.8492
+q_sample_minus_sleep_mean: -0.1574	q_sample_minus_sleep_std:  0.2644	q_taken_mean:             -0.3910	return_mean:             -212.1503
+return_std:               49.0938	reward_aoi_mean:         -10.5258	reward_capture_mean:     279.9111	reward_channel_contention_mean:-23.7556
+reward_coverage_mean:     69.9033	reward_miss_mean:        -442.0000	reward_redundancy_mean:  -40.5222	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-45.1611	sample_fraction_mean:      0.1960	sample_request_fraction_mean:  0.2991	target_mean:              -0.3928
+target_std:                3.9780	td_error_abs:              1.5068	test_channel_block_fraction_mean:  0.0621	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1779	test_network_coverage_mean:  0.8404	test_return_mean:        -181.8146
+test_return_std:          48.9168	test_reward_aoi_mean:    -30.7858	test_reward_capture_mean:266.1600	test_reward_channel_contention_mean:-14.3180
+test_reward_coverage_mean: 61.2052	test_reward_miss_mean:   -415.2600	test_reward_redundancy_mean:-21.8300	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-26.9860	test_sample_fraction_mean:  0.1171	test_sample_request_fraction_mean:  0.1793	
+[INFO 12:12:07] my_main Recent Stats | t_env:     103680 | Episode:      360
+channel_block_fraction_mean:  0.0983	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.2339
+event_fraction_mean:       0.1898	grad_norm:                 3.9907	loss:                      5.5268	network_coverage_mean:     0.8510
+q_sample_minus_sleep_mean: -0.1679	q_sample_minus_sleep_std:  0.2696	q_taken_mean:             -0.3923	return_mean:             -196.6204
+return_std:               46.8978	reward_aoi_mean:         -10.7786	reward_capture_mean:     288.2222	reward_channel_contention_mean:-22.6556
+reward_coverage_mean:     71.1949	reward_miss_mean:        -439.8667	reward_redundancy_mean:  -38.5389	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-44.1978	sample_fraction_mean:      0.1918	sample_request_fraction_mean:  0.2902	target_mean:              -0.3964
+target_std:                4.0365	td_error_abs:              1.5209	test_channel_block_fraction_mean:  0.0621	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1779	test_network_coverage_mean:  0.8404	test_return_mean:        -181.8146
+test_return_std:          48.9168	test_reward_aoi_mean:    -30.7858	test_reward_capture_mean:266.1600	test_reward_channel_contention_mean:-14.3180
+test_reward_coverage_mean: 61.2052	test_reward_miss_mean:   -415.2600	test_reward_redundancy_mean:-21.8300	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-26.9860	test_sample_fraction_mean:  0.1171	test_sample_request_fraction_mean:  0.1793	
+[INFO 12:12:47] my_main Recent Stats | t_env:     108864 | Episode:      378
+channel_block_fraction_mean:  0.0929	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.1936
+event_fraction_mean:       0.1868	grad_norm:                 3.0001	loss:                      5.7949	network_coverage_mean:     0.8544
+q_sample_minus_sleep_mean: -0.1726	q_sample_minus_sleep_std:  0.2754	q_taken_mean:             -0.4025	return_mean:             -185.1078
+return_std:               45.2541	reward_aoi_mean:         -11.1267	reward_capture_mean:     286.8000	reward_channel_contention_mean:-21.3989
+reward_coverage_mean:     70.5533	reward_miss_mean:        -430.5333	reward_redundancy_mean:  -36.5000	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-42.9022	sample_fraction_mean:      0.1862	sample_request_fraction_mean:  0.2791	target_mean:              -0.4033
+target_std:                4.1418	td_error_abs:              1.5526	test_channel_block_fraction_mean:  0.0621	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1779	test_network_coverage_mean:  0.8404	test_return_mean:        -181.8146
+test_return_std:          48.9168	test_reward_aoi_mean:    -30.7858	test_reward_capture_mean:266.1600	test_reward_channel_contention_mean:-14.3180
+test_reward_coverage_mean: 61.2052	test_reward_miss_mean:   -415.2600	test_reward_redundancy_mean:-21.8300	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-26.9860	test_sample_fraction_mean:  0.1171	test_sample_request_fraction_mean:  0.1793	
+[INFO 12:12:50] my_main t_env: 109152 / 180000
+[INFO 12:12:50] my_main Estimated time left: 9 minutes, 20 seconds. Time passed: 15 minutes, 29 seconds
+[INFO 12:12:55] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/109152
+[INFO 12:13:37] my_main Recent Stats | t_env:     114048 | Episode:      396
+channel_block_fraction_mean:  0.0888	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.1533
+event_fraction_mean:       0.1877	grad_norm:                 3.2874	loss:                      5.8968	network_coverage_mean:     0.8568
+q_sample_minus_sleep_mean: -0.1800	q_sample_minus_sleep_std:  0.2792	q_taken_mean:             -0.4019	return_mean:             -170.7420
+return_std:               39.8911	reward_aoi_mean:         -11.7027	reward_capture_mean:     294.2000	reward_channel_contention_mean:-20.4511
+reward_coverage_mean:     71.4196	reward_miss_mean:        -427.9833	reward_redundancy_mean:  -34.6222	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-41.6022	sample_fraction_mean:      0.1806	sample_request_fraction_mean:  0.2693	target_mean:              -0.4026
+target_std:                4.1285	td_error_abs:              1.5609	test_channel_block_fraction_mean:  0.0679	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1831	test_network_coverage_mean:  0.8656	test_return_mean:        -103.0671
+test_return_std:          38.7007	test_reward_aoi_mean:    -20.6058	test_reward_capture_mean:313.3200	test_reward_channel_contention_mean:-15.6380
+test_reward_coverage_mean: 70.9947	test_reward_miss_mean:   -397.7100	test_reward_redundancy_mean:-23.6800	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.7480	test_sample_fraction_mean:  0.1291	test_sample_request_fraction_mean:  0.1970	
+[INFO 12:14:19] my_main Recent Stats | t_env:     119232 | Episode:      414
+channel_block_fraction_mean:  0.0837	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.1130
+event_fraction_mean:       0.1861	grad_norm:                 3.0616	loss:                      6.0000	network_coverage_mean:     0.8596
+q_sample_minus_sleep_mean: -0.1793	q_sample_minus_sleep_std:  0.2843	q_taken_mean:             -0.4078	return_mean:             -160.9101
+return_std:               41.6427	reward_aoi_mean:         -12.4447	reward_capture_mean:     294.8000	reward_channel_contention_mean:-19.2744
+reward_coverage_mean:     70.5845	reward_miss_mean:        -422.1167	reward_redundancy_mean:  -32.6333	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-39.8256	sample_fraction_mean:      0.1729	sample_request_fraction_mean:  0.2565	target_mean:              -0.4072
+target_std:                4.1729	td_error_abs:              1.5712	test_channel_block_fraction_mean:  0.0679	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1831	test_network_coverage_mean:  0.8656	test_return_mean:        -103.0671
+test_return_std:          38.7007	test_reward_aoi_mean:    -20.6058	test_reward_capture_mean:313.3200	test_reward_channel_contention_mean:-15.6380
+test_reward_coverage_mean: 70.9947	test_reward_miss_mean:   -397.7100	test_reward_redundancy_mean:-23.6800	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.7480	test_sample_fraction_mean:  0.1291	test_sample_request_fraction_mean:  0.1970	
+[INFO 12:15:01] my_main Recent Stats | t_env:     124416 | Episode:      432
+channel_block_fraction_mean:  0.0786	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0726
+event_fraction_mean:       0.1834	grad_norm:                 2.0647	loss:                      6.2578	network_coverage_mean:     0.8625
+q_sample_minus_sleep_mean: -0.1823	q_sample_minus_sleep_std:  0.2905	q_taken_mean:             -0.4170	return_mean:             -144.4351
+return_std:               40.6380	reward_aoi_mean:         -13.3736	reward_capture_mean:     296.6000	reward_channel_contention_mean:-18.1011
+reward_coverage_mean:     70.3963	reward_miss_mean:        -411.3167	reward_redundancy_mean:  -30.7167	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-37.9233	sample_fraction_mean:      0.1646	sample_request_fraction_mean:  0.2432	target_mean:              -0.4190
+target_std:                4.2939	td_error_abs:              1.5975	test_channel_block_fraction_mean:  0.0679	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1831	test_network_coverage_mean:  0.8656	test_return_mean:        -103.0671
+test_return_std:          38.7007	test_reward_aoi_mean:    -20.6058	test_reward_capture_mean:313.3200	test_reward_channel_contention_mean:-15.6380
+test_reward_coverage_mean: 70.9947	test_reward_miss_mean:   -397.7100	test_reward_redundancy_mean:-23.6800	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.7480	test_sample_fraction_mean:  0.1291	test_sample_request_fraction_mean:  0.1970	
+[INFO 12:15:32] my_main t_env: 127296 / 180000
+[INFO 12:15:32] my_main Estimated time left: 7 minutes, 53 seconds. Time passed: 18 minutes, 12 seconds
+[INFO 12:15:40] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/127296
+[INFO 12:16:01] my_main Recent Stats | t_env:     129600 | Episode:      450
+channel_block_fraction_mean:  0.0751	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0323
+event_fraction_mean:       0.1835	grad_norm:                 1.6946	loss:                      6.2769	network_coverage_mean:     0.8646
+q_sample_minus_sleep_mean: -0.1902	q_sample_minus_sleep_std:  0.2928	q_taken_mean:             -0.4214	return_mean:             -133.6400
+return_std:               39.3290	reward_aoi_mean:         -14.2935	reward_capture_mean:     301.2667	reward_channel_contention_mean:-17.3122
+reward_coverage_mean:     70.2979	reward_miss_mean:        -408.2667	reward_redundancy_mean:  -29.0944	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-36.2378	sample_fraction_mean:      0.1573	sample_request_fraction_mean:  0.2324	target_mean:              -0.4220
+target_std:                4.2955	td_error_abs:              1.5998	test_channel_block_fraction_mean:  0.0661	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.8603	test_return_mean:        -107.8799
+test_return_std:          36.9409	test_reward_aoi_mean:    -22.1613	test_reward_capture_mean:320.7600	test_reward_channel_contention_mean:-15.2240
+test_reward_coverage_mean: 72.3014	test_reward_miss_mean:   -411.0600	test_reward_redundancy_mean:-23.0400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.4560	test_sample_fraction_mean:  0.1278	test_sample_request_fraction_mean:  0.1939	
+[INFO 12:16:44] my_main Recent Stats | t_env:     134784 | Episode:      468
+channel_block_fraction_mean:  0.0719	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1856	grad_norm:                 3.2951	loss:                      6.2712	network_coverage_mean:     0.8650
+q_sample_minus_sleep_mean: -0.1961	q_sample_minus_sleep_std:  0.2964	q_taken_mean:             -0.4181	return_mean:             -122.5252
+return_std:               38.7332	reward_aoi_mean:         -15.9336	reward_capture_mean:     309.7778	reward_channel_contention_mean:-16.5567
+reward_coverage_mean:     71.1217	reward_miss_mean:        -409.0833	reward_redundancy_mean:  -27.3667	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-34.4844	sample_fraction_mean:      0.1497	sample_request_fraction_mean:  0.2215	target_mean:              -0.4223
+target_std:                4.3294	td_error_abs:              1.5894	test_channel_block_fraction_mean:  0.0661	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.8603	test_return_mean:        -107.8799
+test_return_std:          36.9409	test_reward_aoi_mean:    -22.1613	test_reward_capture_mean:320.7600	test_reward_channel_contention_mean:-15.2240
+test_reward_coverage_mean: 72.3014	test_reward_miss_mean:   -411.0600	test_reward_redundancy_mean:-23.0400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.4560	test_sample_fraction_mean:  0.1278	test_sample_request_fraction_mean:  0.1939	
+[INFO 12:17:24] my_main Recent Stats | t_env:     139968 | Episode:      486
+channel_block_fraction_mean:  0.0695	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1865	grad_norm:                 3.0961	loss:                      6.2438	network_coverage_mean:     0.8654
+q_sample_minus_sleep_mean: -0.1996	q_sample_minus_sleep_std:  0.2993	q_taken_mean:             -0.4206	return_mean:             -115.2395
+return_std:               35.4317	reward_aoi_mean:         -17.4684	reward_capture_mean:     314.4667	reward_channel_contention_mean:-16.0111
+reward_coverage_mean:     71.4156	reward_miss_mean:        -408.6500	reward_redundancy_mean:  -26.1056	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-32.8867	sample_fraction_mean:      0.1427	sample_request_fraction_mean:  0.2122	target_mean:              -0.4256
+target_std:                4.3596	td_error_abs:              1.5789	test_channel_block_fraction_mean:  0.0661	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.8603	test_return_mean:        -107.8799
+test_return_std:          36.9409	test_reward_aoi_mean:    -22.1613	test_reward_capture_mean:320.7600	test_reward_channel_contention_mean:-15.2240
+test_reward_coverage_mean: 72.3014	test_reward_miss_mean:   -411.0600	test_reward_redundancy_mean:-23.0400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.4560	test_sample_fraction_mean:  0.1278	test_sample_request_fraction_mean:  0.1939	
+[INFO 12:18:06] my_main Recent Stats | t_env:     145152 | Episode:      504
+channel_block_fraction_mean:  0.0692	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1894	grad_norm:                 3.1864	loss:                      6.0775	network_coverage_mean:     0.8649
+q_sample_minus_sleep_mean: -0.2069	q_sample_minus_sleep_std:  0.2990	q_taken_mean:             -0.4139	return_mean:             -106.9438
+return_std:               34.6010	reward_aoi_mean:         -18.3736	reward_capture_mean:     323.7111	reward_channel_contention_mean:-15.9444
+reward_coverage_mean:     73.1464	reward_miss_mean:        -411.8333	reward_redundancy_mean:  -25.5222	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-32.1278	sample_fraction_mean:      0.1394	sample_request_fraction_mean:  0.2086	target_mean:              -0.4198
+target_std:                4.3071	td_error_abs:              1.5479	test_channel_block_fraction_mean:  0.0661	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1886	test_network_coverage_mean:  0.8603	test_return_mean:        -107.8799
+test_return_std:          36.9409	test_reward_aoi_mean:    -22.1613	test_reward_capture_mean:320.7600	test_reward_channel_contention_mean:-15.2240
+test_reward_coverage_mean: 72.3014	test_reward_miss_mean:   -411.0600	test_reward_redundancy_mean:-23.0400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.4560	test_sample_fraction_mean:  0.1278	test_sample_request_fraction_mean:  0.1939	
+[INFO 12:18:08] my_main t_env: 145440 / 180000
+[INFO 12:18:08] my_main Estimated time left: 4 minutes, 56 seconds. Time passed: 20 minutes, 48 seconds
+[INFO 12:18:14] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/145440
+[INFO 12:18:52] my_main Recent Stats | t_env:     150336 | Episode:      522
+channel_block_fraction_mean:  0.0703	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1928	grad_norm:                 4.0911	loss:                      5.9673	network_coverage_mean:     0.8643
+q_sample_minus_sleep_mean: -0.2163	q_sample_minus_sleep_std:  0.3004	q_taken_mean:             -0.4105	return_mean:             -101.4266
+return_std:               32.2488	reward_aoi_mean:         -19.1268	reward_capture_mean:     332.8889	reward_channel_contention_mean:-16.1867
+reward_coverage_mean:     74.9557	reward_miss_mean:        -416.7667	reward_redundancy_mean:  -25.4500	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-31.7411	sample_fraction_mean:      0.1378	sample_request_fraction_mean:  0.2080	target_mean:              -0.4142
+target_std:                4.2856	td_error_abs:              1.5356	test_channel_block_fraction_mean:  0.0640	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1888	test_network_coverage_mean:  0.8594	test_return_mean:        -107.0409
+test_return_std:          36.9456	test_reward_aoi_mean:    -23.1326	test_reward_capture_mean:321.8000	test_reward_channel_contention_mean:-14.7500
+test_reward_coverage_mean: 71.8297	test_reward_miss_mean:   -411.1200	test_reward_redundancy_mean:-22.4400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.2280	test_sample_fraction_mean:  0.1269	test_sample_request_fraction_mean:  0.1909	
+[INFO 12:19:34] my_main Recent Stats | t_env:     155520 | Episode:      540
+channel_block_fraction_mean:  0.0686	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1899	grad_norm:                 4.4716	loss:                      5.9149	network_coverage_mean:     0.8668
+q_sample_minus_sleep_mean: -0.2193	q_sample_minus_sleep_std:  0.3021	q_taken_mean:             -0.4108	return_mean:             -96.9805
+return_std:               35.2625	reward_aoi_mean:         -19.8182	reward_capture_mean:     329.4222	reward_channel_contention_mean:-15.8144
+reward_coverage_mean:     74.3478	reward_miss_mean:        -409.0667	reward_redundancy_mean:  -24.7611	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-31.2900	sample_fraction_mean:      0.1358	sample_request_fraction_mean:  0.2044	target_mean:              -0.4135
+target_std:                4.2636	td_error_abs:              1.5235	test_channel_block_fraction_mean:  0.0640	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1888	test_network_coverage_mean:  0.8594	test_return_mean:        -107.0409
+test_return_std:          36.9456	test_reward_aoi_mean:    -23.1326	test_reward_capture_mean:321.8000	test_reward_channel_contention_mean:-14.7500
+test_reward_coverage_mean: 71.8297	test_reward_miss_mean:   -411.1200	test_reward_redundancy_mean:-22.4400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.2280	test_sample_fraction_mean:  0.1269	test_sample_request_fraction_mean:  0.1909	
+[INFO 12:20:17] my_main Recent Stats | t_env:     160704 | Episode:      558
+channel_block_fraction_mean:  0.0680	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1856	grad_norm:                 3.8329	loss:                      5.8989	network_coverage_mean:     0.8700
+q_sample_minus_sleep_mean: -0.2216	q_sample_minus_sleep_std:  0.3038	q_taken_mean:             -0.4169	return_mean:             -92.3882
+return_std:               35.7610	reward_aoi_mean:         -19.6228	reward_capture_mean:     323.6222	reward_channel_contention_mean:-15.6578
+reward_coverage_mean:     73.7723	reward_miss_mean:        -398.7000	reward_redundancy_mean:  -24.5167	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-31.2856	sample_fraction_mean:      0.1358	sample_request_fraction_mean:  0.2037	target_mean:              -0.4176
+target_std:                4.2272	td_error_abs:              1.5278	test_channel_block_fraction_mean:  0.0640	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.1888	test_network_coverage_mean:  0.8594	test_return_mean:        -107.0409
+test_return_std:          36.9456	test_reward_aoi_mean:    -23.1326	test_reward_capture_mean:321.8000	test_reward_channel_contention_mean:-14.7500
+test_reward_coverage_mean: 71.8297	test_reward_miss_mean:   -411.1200	test_reward_redundancy_mean:-22.4400	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.2280	test_sample_fraction_mean:  0.1269	test_sample_request_fraction_mean:  0.1909	
+[INFO 12:20:41] my_main t_env: 163584 / 180000
+[INFO 12:20:41] my_main Estimated time left: 2 minutes, 18 seconds. Time passed: 23 minutes, 21 seconds
+[INFO 12:20:49] my_main Saving models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/163584
+[INFO 12:21:07] my_main Recent Stats | t_env:     165888 | Episode:      576
+channel_block_fraction_mean:  0.0697	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1883	grad_norm:                 3.5949	loss:                      5.8843	network_coverage_mean:     0.8680
+q_sample_minus_sleep_mean: -0.2246	q_sample_minus_sleep_std:  0.3035	q_taken_mean:             -0.4195	return_mean:             -93.1188
+return_std:               37.5007	reward_aoi_mean:         -19.1541	reward_capture_mean:     328.5778	reward_channel_contention_mean:-16.0633
+reward_coverage_mean:     74.7775	reward_miss_mean:        -404.3333	reward_redundancy_mean:  -25.1833	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-31.7400	sample_fraction_mean:      0.1378	sample_request_fraction_mean:  0.2075	target_mean:              -0.4202
+target_std:                4.1965	td_error_abs:              1.5276	test_channel_block_fraction_mean:  0.0667	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.2011	test_network_coverage_mean:  0.8516	test_return_mean:        -116.2607
+test_return_std:          40.3229	test_reward_aoi_mean:    -24.0740	test_reward_capture_mean:340.8000	test_reward_channel_contention_mean:-15.3640
+test_reward_coverage_mean: 75.0273	test_reward_miss_mean:   -439.4400	test_reward_redundancy_mean:-23.3700	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.8400	test_sample_fraction_mean:  0.1295	test_sample_request_fraction_mean:  0.1962	
+[INFO 12:21:45] my_main Recent Stats | t_env:     171072 | Episode:      594
+channel_block_fraction_mean:  0.0706	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1871	grad_norm:                 3.8019	loss:                      5.8776	network_coverage_mean:     0.8690
+q_sample_minus_sleep_mean: -0.2338	q_sample_minus_sleep_std:  0.3027	q_taken_mean:             -0.4225	return_mean:             -90.2633
+return_std:               37.2752	reward_aoi_mean:         -18.8116	reward_capture_mean:     328.1333	reward_channel_contention_mean:-16.2589
+reward_coverage_mean:     74.4006	reward_miss_mean:        -400.6167	reward_redundancy_mean:  -25.3722	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-31.7378	sample_fraction_mean:      0.1378	sample_request_fraction_mean:  0.2083	target_mean:              -0.4216
+target_std:                4.2062	td_error_abs:              1.5216	test_channel_block_fraction_mean:  0.0667	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.2011	test_network_coverage_mean:  0.8516	test_return_mean:        -116.2607
+test_return_std:          40.3229	test_reward_aoi_mean:    -24.0740	test_reward_capture_mean:340.8000	test_reward_channel_contention_mean:-15.3640
+test_reward_coverage_mean: 75.0273	test_reward_miss_mean:   -439.4400	test_reward_redundancy_mean:-23.3700	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.8400	test_sample_fraction_mean:  0.1295	test_sample_request_fraction_mean:  0.1962	
+[INFO 12:22:23] my_main Recent Stats | t_env:     176256 | Episode:      612
+channel_block_fraction_mean:  0.0712	ep_length_mean:          288.0000	episode_limit_mean:        1.0000	epsilon:                   0.0200
+event_fraction_mean:       0.1867	grad_norm:                 3.0541	loss:                      5.8483	network_coverage_mean:     0.8702
+q_sample_minus_sleep_mean: -0.2337	q_sample_minus_sleep_std:  0.3039	q_taken_mean:             -0.4293	return_mean:             -89.5111
+return_std:               39.4159	reward_aoi_mean:         -18.4099	reward_capture_mean:     328.0222	reward_channel_contention_mean:-16.3978
+reward_coverage_mean:     74.0177	reward_miss_mean:        -399.3333	reward_redundancy_mean:  -25.5833	reward_rejection_mean:     0.0000
+reward_sample_energy_mean:-31.8267	sample_fraction_mean:      0.1381	sample_request_fraction_mean:  0.2093	target_mean:              -0.4307
+target_std:                4.2344	td_error_abs:              1.5104	test_channel_block_fraction_mean:  0.0667	test_ep_length_mean:     288.0000
+test_episode_limit_mean:   1.0000	test_event_fraction_mean:  0.2011	test_network_coverage_mean:  0.8516	test_return_mean:        -116.2607
+test_return_std:          40.3229	test_reward_aoi_mean:    -24.0740	test_reward_capture_mean:340.8000	test_reward_channel_contention_mean:-15.3640
+test_reward_coverage_mean: 75.0273	test_reward_miss_mean:   -439.4400	test_reward_redundancy_mean:-23.3700	test_reward_rejection_mean:  0.0000
+test_reward_sample_energy_mean:-29.8400	test_sample_fraction_mean:  0.1295	test_sample_request_fraction_mean:  0.1962	
+[INFO 12:22:53] my_main Saving final models to /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/180288
+[INFO 12:22:53] my_main Finished Training
+[DEBUG 12:22:54] my_main Finished after 0:25:37.
+[INFO 12:22:54] pymarl Completed after 0:25:37
+Exiting Main
+Stopping all threads
+Thread Thread-1 is alive! Is daemon: False
+Thread joined
+Exiting script
+[DEBUG 12:22:54] pymarl Stopping Heartbeat
+
+TRAIN QMIX regime=coordinated seed=102 t_max=180000
+Exporting PyTorch model (/Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/runs/n8/qmix/seed102/20261128T062713.852196Z/models/qmix_seed102_iot_coordinated_n8_2026-11-28 11:57:17.789346/54720/agent.th) to ONNX (/Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/models/n8/qmix_seed102.onnx)...
+Export Successful! Parameter count: 25474, File size: 101.83 KB

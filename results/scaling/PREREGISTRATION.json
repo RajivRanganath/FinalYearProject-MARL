@@ -1,0 +1,56 @@
+{
+  "status": "PRELOCKED_BEFORE_EVALUATION",
+  "written_utc": "2026-11-28T06:16:40.763445+00:00",
+  "context": "Written while the 18 scaling training runs were in progress; no final-seed (72001-72030) episode had been run.",
+  "question": "With a fixed 2-packet channel, does cooperative MARL overtake the causal proxy threshold as the network grows from 4 to 8 to 16 agents?",
+  "regime": "coordinated",
+  "scenario": "volatile",
+  "channel_capacity": 2,
+  "n_agents": [
+    4,
+    8,
+    16
+  ],
+  "algorithms": [
+    "qmix",
+    "mappo"
+  ],
+  "training": "profile 'improved' learner settings, 180000 env steps, training seeds 101,102,103; MAPPO uses EPyMARL defaults except hidden_dim=64, obs_agent_id=False, gamma=0.95, 4 parallel rollouts",
+  "checkpoint_selection": "max mean team reward on validation seeds 201-210",
+  "final_seeds": "72001-72030, opened once via FinalSplitLock",
+  "aggregation": "three training replicas averaged within each environment seed; environment seed is the sampling unit",
+  "primary_endpoint": "episode reward",
+  "primary_comparisons": [
+    [
+      "qmix",
+      "threshold"
+    ],
+    [
+      "mappo",
+      "threshold"
+    ],
+    [
+      "qmix",
+      "slotted_threshold"
+    ],
+    [
+      "mappo",
+      "slotted_threshold"
+    ]
+  ],
+  "multiplicity": "Holm over all 12 primary comparisons (4 per cell x 3 cells)",
+  "secondary": [
+    "recall",
+    "energy per node",
+    "mean AoI",
+    "redundancy",
+    "channel blocks",
+    "zero-shot transfer of N=4-trained policies to N=8 and N=16 (descriptive only)"
+  ],
+  "decision_rule": "A crossover is claimed at N only if the learned-minus-heuristic reward CI excludes zero in the learned method's favour and p_holm <= 0.05.",
+  "known_limitations_declared_in_advance": [
+    "matched 180k-step budget may under-train on-policy MAPPO",
+    "single scenario and topology",
+    "three training seeds"
+  ]
+}

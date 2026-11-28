@@ -23,7 +23,7 @@ for p in [str(_THIS_DIR), str(_EPYMARL_SRC), str(_PROJECT_ROOT)]:
         sys.path.append(p)
 
 import shared_config
-from environment.pettingzoo_env import IoTSensorEnv
+from environment.scaled_env import ScaledIoTSensorEnv
 from envs.multiagentenv import MultiAgentEnv
 
 class IoTSensorEnvWrapper(MultiAgentEnv):
@@ -38,11 +38,13 @@ class IoTSensorEnvWrapper(MultiAgentEnv):
         seed = kwargs.get("seed", shared_config.SEED)
         self.mask_neighbor_signal = bool(kwargs.get("mask_neighbor_signal", False))
         
-        self.env = IoTSensorEnv(scenario=scenario, regime=regime, ablation=ablation, seed=seed)
+        self.n_agents = int(kwargs.get("num_agents", shared_config.NUM_AGENTS))
+        self.env = ScaledIoTSensorEnv(
+            scenario=scenario, regime=regime, ablation=ablation, seed=seed, num_agents=self.n_agents
+        )
         self.scenario = scenario
         self.regime = regime
         self.ablation = ablation
-        self.n_agents = shared_config.NUM_AGENTS
         self.n_actions = shared_config.NUM_ACTIONS
         self.episode_limit = shared_config.EPISODE_LENGTH_TIMESTEPS
         self._obs: Dict[str, np.ndarray] = {}
@@ -123,7 +125,7 @@ class IoTSensorEnvWrapper(MultiAgentEnv):
 
     def get_state_size(self) -> int:
         """Returns the configured centralized state size."""
-        return shared_config.GLOBAL_STATE_DIM
+        return self.n_agents * shared_config.ENV_OBS_DIM
 
     def get_avail_actions(self) -> List[List[int]]:
         """Returns action availability mask list for all agents."""

@@ -25,6 +25,7 @@ for path in (ROOT_DIR, EPYMARL_SRC):
 
 import shared_config
 from environment.pettingzoo_env import IoTSensorEnv
+from environment.scaled_env import ScaledIoTSensorEnv, reset_policy
 from training.export_onnx import export_agent_to_onnx
 from training.policy_runtime import TorchCheckpointPolicy
 from training.sanity_checks import config_digest, run_sanity_checks
@@ -54,14 +55,17 @@ def _evaluate_checkpoint(
     seeds: Iterable[int],
     include_agent_id: bool = True,
     mask_neighbor_signal: bool = False,
+    num_agents: int = shared_config.NUM_AGENTS,
 ) -> Dict[str, Any]:
     policy = TorchCheckpointPolicy(checkpoint, include_agent_id=include_agent_id)
     returns, recalls, sample_fractions = [], [], []
     action_counts = np.zeros(2, dtype=int)
     for seed in seeds:
-        env = IoTSensorEnv(scenario=scenario, regime=regime, ablation=ablation, seed=seed)
+        env = ScaledIoTSensorEnv(
+            scenario=scenario, regime=regime, ablation=ablation, seed=seed, num_agents=num_agents
+        )
         obs, infos = env.reset(seed=seed)
-        policy.reset()
+        reset_policy(policy, env.possible_agents)
         total_reward = 0.0
         events = captures = samples = steps = 0
         done = False
@@ -83,7 +87,7 @@ def _evaluate_checkpoint(
             done = all(terms.values()) or all(truncs.values())
         returns.append(total_reward)
         recalls.append(captures / max(1, events))
-        sample_fractions.append(samples / (steps * shared_config.NUM_AGENTS))
+        sample_fractions.append(samples / (steps * num_agents))
     return {
         "checkpoint": str(checkpoint),
         "validation_seeds": list(seeds),
@@ -193,7 +197,16 @@ TRAINING_SOURCE_FILES = (
     "training/epymarl/src/modules/agents/rnn_agent.py",
     "training/epymarl/src/modules/mixers/qmix.py",
     "training/epymarl/src/modules/mixers/vdn.py",
+    "training/epymarl/src/learners/ppo_learner.py",
+    "training/epymarl/src/runners/parallel_runner.py",
+    "training/env_wrapper.py",
 )
+SCALING_ROOT = ROOT_DIR / "results" / "scaling"
+ALGORITHMS = ("iql", "vdn", "qmix", "mappo", "ippo")
+ON_POLICY = {"mappo", "ippo"}
+# ponytail: PPO uses EPyMARL defaults except these; 4 parallel envs per run so
+# the rollout batch is fresh on-policy data and 4-6 runs fit on a 10-core host.
+PPO_ROLLOUTS = 4
 
 
 def _training_source_digest() -> Dict[str, str]:
@@ -214,7 +227,8 @@ def _sha256(path: Path) -> str:
 
 
 def _optimizer_learning_rates(checkpoint: Path) -> List[float]:
-    state = torch.load(checkpoint / "opt.th", map_location="cpu", weights_only=True)
+    name = "agent_opt.th" if (checkpoint / "agent_opt.th").exists() else "opt.th"
+    state = torch.load(checkpoint / name, map_location="cpu", weights_only=True)
     groups = state.get("param_groups", [])
     rates = [float(group["lr"]) for group in groups if "lr" in group]
     if not rates:
@@ -256,9 +270,15 @@ def run_training_experiment(
     profile: str = "baseline",
     resume_profile: Optional[str] = None,
     sanity_report: Optional[Dict[str, Any]] = None,
+    num_agents: Optional[int] = None,
 ) -> Dict[str, Any]:
-    if algorithm not in {"iql", "vdn", "qmix"}:
+    """``num_agents`` set => Phase 2 scaling study, isolated under results/scaling."""
+    if algorithm not in ALGORITHMS:
         raise ValueError(f"Unsupported algorithm {algorithm}")
+    if algorithm in ON_POLICY and num_agents is None:
+        raise ValueError("Actor-critic algorithms are only wired into the scaling study (--n-agents)")
+    scaling = num_agents is not None
+    n_agents = num_agents if scaling else shared_config.NUM_AGENTS
     settings = get_training_profile(profile)
     effective_lr = settings.learning_rate if lr is None else lr
     include_agent_id = settings.include_agent_id and ablation != "no_agent_id"
@@ -292,9 +312,12 @@ def run_training_experiment(
     source_git_dirty = _git_dirty()
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     experiment_root = "experiments" if profile == "baseline" else "upgrade_experiments"
-    run_dir = ROOT_DIR / "results" / experiment_root / regime / algorithm / f"seed{seed}" / run_id
+    if scaling:
+        run_dir = SCALING_ROOT / "runs" / f"n{n_agents}" / algorithm / f"seed{seed}" / run_id
+    else:
+        run_dir = ROOT_DIR / "results" / experiment_root / regime / algorithm / f"seed{seed}" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
-    map_name = f"iot_{regime}"
+    map_name = f"iot_{regime}_n{n_agents}" if scaling else f"iot_{regime}"
     sacred_root = EPYMARL_SRC.parent / "results" / "sacred" / algorithm / map_name
     sacred_before = set(path.parent for path in sacred_root.glob("*/run.json")) if sacred_root.exists() else set()
 
@@ -306,6 +329,22 @@ def run_training_experiment(
         shared_config.EPISODE_LENGTH_TIMESTEPS,
         int(t_max * settings.epsilon_anneal_fraction),
     )
+    if algorithm in ON_POLICY:
+        learner_args = [
+            f"batch_size_run={PPO_ROLLOUTS}",
+            f"batch_size={PPO_ROLLOUTS}",
+            f"buffer_size={PPO_ROLLOUTS}",
+            f"test_nepisode={PPO_ROLLOUTS}",
+        ]
+    else:
+        learner_args = [
+            f"batch_size={settings.batch_size}",
+            f"buffer_size={settings.buffer_size}",
+            f"updates_per_episode={settings.updates_per_episode}",
+            f"target_update_interval_or_tau={settings.target_update_interval_or_tau}",
+            f"epsilon_anneal_time={anneal}",
+            f"epsilon_finish={settings.epsilon_finish}",
+        ]
     cmd = [
         sys.executable,
         str(MAIN_SCRIPT),
@@ -317,13 +356,8 @@ def run_training_experiment(
         f"lr={effective_lr}",
         f"gamma={settings.gamma}",
         "use_cuda=False",
-        f"batch_size={settings.batch_size}",
-        f"buffer_size={settings.buffer_size}",
         f"hidden_dim={settings.hidden_dim}",
-        f"updates_per_episode={settings.updates_per_episode}",
-        f"target_update_interval_or_tau={settings.target_update_interval_or_tau}",
-        f"epsilon_anneal_time={anneal}",
-        f"epsilon_finish={settings.epsilon_finish}",
+        *learner_args,
         "save_model=True",
         f"save_model_interval={save_interval}",
         f"test_interval={save_interval}",
@@ -335,12 +369,16 @@ def run_training_experiment(
         f"obs_agent_id={include_agent_id}",
         f"local_results_path={run_dir}",
     ]
+    if scaling:
+        cmd.append(f"env_args.num_agents={n_agents}")
     if resume_root is not None:
         cmd.extend([f"checkpoint_path={resume_root}", f"load_step={resume_step}"])
     config_snapshot = {
         "algorithm": algorithm,
         "seed": seed,
         "t_max": t_max,
+        "num_agents": n_agents,
+        "study": "scaling" if scaling else None,
         "profile": profile,
         "training_profile": settings.to_dict(),
         "learning_rate": effective_lr,
@@ -447,6 +485,7 @@ def run_training_experiment(
             shared_config.VAL_SEEDS,
             include_agent_id=include_agent_id,
             mask_neighbor_signal=mask_neighbor_signal,
+            num_agents=n_agents,
         )
         for path in checkpoints
     ]
@@ -485,7 +524,11 @@ def run_training_experiment(
 
     # Ablations are first-class retrained policies.  Keep them outside the
     # canonical model directory so a study can never overwrite the full model.
-    exported_dir = _export_directory(profile, scenario, regime, ablation)
+    exported_dir = (
+        SCALING_ROOT / "models" / f"n{n_agents}"
+        if scaling
+        else _export_directory(profile, scenario, regime, ablation)
+    )
     exported_dir.mkdir(parents=True, exist_ok=True)
     onnx_path = exported_dir / f"{algorithm}_seed{seed}.onnx"
     export_metadata = export_agent_to_onnx(selected["checkpoint"], str(onnx_path))
@@ -526,6 +569,7 @@ def train_suite(
     profile: str = "baseline",
     resume_profile: Optional[str] = None,
     lr: Optional[float] = None,
+    num_agents: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
     reports = {regime: _sanity_gate(scenario, regime) for regime in regimes}
     summaries: List[Dict[str, Any]] = []
@@ -543,11 +587,15 @@ def train_suite(
                     resume_profile=resume_profile,
                     lr=lr,
                     sanity_report=reports[regime],
+                    num_agents=num_agents,
                 )
                 summaries.append(summary)
                 # Persist each terminal result immediately.  A later failure or
                 # interrupt must not erase evidence from completed replicas.
-                write_training_manifest([summary], profile=profile, ablation=ablation)
+                # Scaling runs launch in parallel; each run's summary.json is
+                # the record there, so skip the shared read-modify-write file.
+                if num_agents is None:
+                    write_training_manifest([summary], profile=profile, ablation=ablation)
     return summaries
 
 
@@ -564,6 +612,7 @@ def _merge_training_summaries(
             item.get("regime"),
             item.get("algorithm"),
             item.get("seed"),
+            item.get("num_agents"),
             item.get("config_digest"),
         )
         keyed[key] = item
@@ -592,7 +641,7 @@ def write_training_manifest(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--alg", default="all", choices=["iql", "vdn", "qmix", "all"])
+    parser.add_argument("--alg", default="all", choices=[*ALGORITHMS, "all"])
     parser.add_argument("--seed", type=int)
     parser.add_argument("--seeds", default="101,102,103")
     parser.add_argument("--regime", default="all", choices=["independent", "coordinated", "all"])
@@ -609,6 +658,10 @@ def main() -> None:
     )
     parser.add_argument("--lr", type=float, help="Override the selected profile learning rate")
     parser.add_argument("--t_max", type=int)
+    parser.add_argument(
+        "--n-agents", type=int,
+        help="Phase 2 scaling study: train with this many agents under results/scaling",
+    )
     args = parser.parse_args()
     algorithms = ["iql", "vdn", "qmix"] if args.alg == "all" else [args.alg]
     seeds = [args.seed] if args.seed is not None else [int(value) for value in args.seeds.split(",")]
@@ -624,6 +677,7 @@ def main() -> None:
         profile=args.profile,
         resume_profile=args.resume_profile,
         lr=args.lr,
+        num_agents=args.n_agents,
     )
     failed = [item for item in summaries if item["status"] != "SUCCESS"]
     if failed:

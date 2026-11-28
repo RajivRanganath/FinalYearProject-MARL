@@ -23,4 +23,4 @@ PyYAML>=5.3.1
 sacred>=0.8.7,<0.9
 # Torch declares this runtime requirement; listing it explicitly keeps fresh
 # environments from passing installation but failing ``pip check``.
-setuptools>=77.0.3
+setuptools>=77.0.3,<81  # sacred 0.8 imports pkg_resources (removed in 81)

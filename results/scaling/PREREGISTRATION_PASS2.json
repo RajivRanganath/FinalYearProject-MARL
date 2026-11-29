@@ -1,0 +1,85 @@
+{
+  "status": "PRELOCKED_BEFORE_EVALUATION",
+  "pass": 2,
+  "written_utc": "2026-11-28T17:07:23.144745+00:00",
+  "context": "Written before any pass-2 training run started; pass-1 final split 72001-72030 is consumed and is not reused.",
+  "question": "Does the QMIX-minus-threshold trend from pass 1 (-40.2, -4.0, +6.5 at N=4, 8, 16) become a preregistered win at N=32; and does MAPPO's centralised critic beat IPPO's independent critics?",
+  "regime": "coordinated",
+  "scenario": "volatile",
+  "channel_capacity": 2,
+  "new_training": {
+    "qmix": [
+      32
+    ],
+    "mappo": [
+      32
+    ],
+    "ippo": [
+      4,
+      8,
+      16
+    ]
+  },
+  "evaluated_models": {
+    "qmix": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "mappo": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "ippo": [
+      4,
+      8,
+      16
+    ]
+  },
+  "training": "identical to pass 1: profile 'improved', 180000 env steps, seeds 101,102,103; IPPO uses the same overrides as MAPPO (hidden_dim=64, obs_agent_id=False, gamma=0.95, 4 parallel rollouts)",
+  "checkpoint_selection": "max mean team reward on validation seeds 201-210",
+  "final_seeds": "74001-74030, opened once via FinalSplitLock",
+  "aggregation": "three training replicas averaged within each environment seed",
+  "primary_endpoint": "episode reward",
+  "primary_comparisons": [
+    {
+      "n": 32,
+      "learned": "qmix",
+      "heuristic": "threshold"
+    },
+    {
+      "n": 32,
+      "learned": "mappo",
+      "heuristic": "threshold"
+    },
+    {
+      "n": 4,
+      "learned": "mappo",
+      "heuristic": "ippo"
+    },
+    {
+      "n": 8,
+      "learned": "mappo",
+      "heuristic": "ippo"
+    },
+    {
+      "n": 16,
+      "learned": "mappo",
+      "heuristic": "ippo"
+    }
+  ],
+  "multiplicity": "Holm over the 5 primary comparisons",
+  "secondary": [
+    "all policies at N=4,8,16,32 on the new seeds (descriptive; pass-1 models re-scored, not re-selected)",
+    "zero-shot transfer of N=4-trained QMIX/MAPPO to N=32"
+  ],
+  "decision_rule": "A comparison is a win for the first-named method only if its reward-difference 95% CI excludes zero in its favour and p_holm <= 0.05.",
+  "known_limitations_declared_in_advance": [
+    "matched 180k-step budget may under-train on-policy methods, especially at N=32",
+    "single scenario and topology",
+    "three training seeds"
+  ]
+}

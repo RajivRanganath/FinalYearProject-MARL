@@ -1,0 +1,15 @@
+qmix 32 101
+qmix 32 102
+qmix 32 103
+mappo 32 101
+mappo 32 102
+mappo 32 103
+ippo 16 101
+ippo 16 102
+ippo 16 103
+ippo 8 101
+ippo 8 102
+ippo 8 103
+ippo 4 101
+ippo 4 102
+ippo 4 103

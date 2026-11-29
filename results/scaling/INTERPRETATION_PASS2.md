@@ -1,0 +1,10 @@
+### Reading pass 2 (written after the one-time evaluation of 74001-74030)
+
+- **Preregistered crossover reached at N=32.** QMIX beats the causal threshold by **+47.1 reward per day (95% CI [37.3, 56.8], p_holm < 1e-4), on 30/30 test days.** It does so with 43% fewer channel blocks (912 vs 1600), 6% less energy per node, 38% less redundant sampling and fresher data (AoI 14.4 vs 15.9), at slightly lower recall (0.113 vs 0.121). This is the first preregistered learned-policy win in the project.
+- **The trend replicates on fresh seeds.** QMIX minus threshold on the pass-2 seeds is -44.9 (N=4), -4.2 (N=8), +10.3 (N=16, CI [4.2, 16.5]) and +47.1 (N=32). The N=16 CI now excludes zero, but N=16 was not a primary comparison in pass 2, so it is reported as descriptive replication only.
+- **The advantage comes from avoiding collisions.** As the 2-packet channel gets scarcer, learned restraint (sampling less when the channel is likely full) is worth more than the few events it misses.
+- **On-policy methods do not scale under the matched budget.** MAPPO collapses at N=16 and N=32 (recall 0.001 at N=32: it learns to sleep). IPPO collapses at N=16 too, less severely. This was declared in advance as a risk of the 180k-step budget.
+- **MAPPO vs IPPO:** the centralised critic helps at N=4 (+1.2, CI [0.6, 1.7], win), is neutral at N=8, and both collapse at N=16 (MAPPO worse). There is no evidence the centralised critic helps at scale under this budget.
+- **Transfer:** MAPPO trained at N=4 stays close to the threshold when run unchanged at 8, 16 and 32 nodes (-0.3, -4.0, -9.8), far better than MAPPO trained at those sizes. N=4-trained QMIX transfers poorly (-210 at N=32).
+
+**For the paper:** the claim is "cooperative MARL overtakes the strongest local rule once channel scarcity is high enough (capacity/N <= 1/16 here)", supported by one preregistered win at N=32 and a monotonic trend replicated on two independent seed sets. Limits: one scenario, one topology, three training seeds, simulation only.

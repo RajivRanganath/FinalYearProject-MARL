@@ -1,0 +1,73 @@
+n=4 threshold done
+n=4 slotted_threshold done
+n=8 threshold done
+n=4 battery_threshold done
+n=16 threshold done
+n=8 slotted_threshold done
+n=4 greedy done
+n=8 battery_threshold done
+n=32 threshold done
+n=16 slotted_threshold done
+n=8 greedy done
+n=4 qmix done
+n=16 battery_threshold done
+n=4 mappo done
+n=32 slotted_threshold done
+n=16 greedy done
+n=8 qmix done
+n=4 ippo done
+n=32 battery_threshold done
+n=8 qmix_from_n4 done
+n=32 greedy done
+n=16 qmix done
+n=8 mappo done
+n=8 mappo_from_n4 done
+n=16 qmix_from_n4 done
+n=8 ippo done
+n=32 qmix done
+n=16 mappo done
+n=16 mappo_from_n4 done
+n=32 qmix_from_n4 done
+n=16 ippo done
+n=32 mappo done
+n=32 mappo_from_n4 done
+ n_agents            policy    reward  recall  energy  mean_aoi  redundancy  channel_blocks
+        4 battery_threshold   158.525   0.606   2.690     5.758      46.833          34.667
+        4            greedy  -196.059   0.319   4.846     8.838     184.733         354.267
+        4              ippo   167.989   0.619   2.810     5.527      49.778          37.856
+        4             mappo   169.157   0.620   2.791     5.577      49.311          37.633
+        4              qmix   122.314   0.572   3.199     5.188      57.989          41.433
+        4 slotted_threshold    14.583   0.417   1.739     8.153      27.800           0.000
+        4         threshold   167.178   0.616   2.741     5.631      48.000          35.633
+        8 battery_threshold   -67.938   0.398   2.113     6.205      57.833         198.800
+        8            greedy  -578.835   0.232   3.331     4.008     252.533        1473.967
+        8              ippo   -64.011   0.401   2.125     6.259      58.256         199.267
+        8             mappo   -63.573   0.401   2.130     6.237      58.389         201.000
+        8     mappo_from_n4   -65.142   0.401   2.159     6.144      60.256         209.578
+        8              qmix   -69.049   0.397   2.108     6.272      57.189         194.500
+        8      qmix_from_n4  -119.891   0.377   2.565     4.960      74.700         249.100
+        8 slotted_threshold  -359.711   0.207   0.899    15.340      28.200           0.000
+        8         threshold   -64.863   0.400   2.120     6.233      58.367         200.867
+       16 battery_threshold  -787.103   0.222   1.487     8.565      65.367         666.600
+       16            greedy -1579.009   0.123   1.849     6.464     288.000        4016.567
+       16              ippo -1124.235   0.123   0.734    71.877      20.778         167.011
+       16             mappo -1241.526   0.091   0.562    91.788      14.644         113.867
+       16     mappo_from_n4  -788.097   0.223   1.493     9.008      66.411         682.744
+       16              qmix  -773.768   0.215   1.376     9.653      46.278         393.222
+       16      qmix_from_n4  -892.115   0.202   1.707     7.537      86.678         895.122
+       16 slotted_threshold -1157.774   0.104   0.491    28.048      30.100           0.000
+       16         threshold  -784.108   0.223   1.474     9.122      64.767         659.800
+       32 battery_threshold -2217.949   0.116   0.928    13.348      72.433        1822.700
+       32            greedy -3361.767   0.064   0.949    14.044     288.000        8640.000
+       32             mappo -2989.312   0.001   0.053   144.326       0.178           2.756
+       32     mappo_from_n4 -2188.864   0.120   0.913    15.929      70.122        1655.522
+       32              qmix -2132.026   0.113   0.855    14.411      42.022         912.411
+       32      qmix_from_n4 -2389.186   0.103   0.945    14.927      93.767        2382.611
+       32 slotted_threshold -2579.539   0.051   0.256    51.856      27.400           0.000
+       32         threshold -2179.091   0.121   0.908    15.888      67.633        1600.467
+ n_agents first    second  mean_reward_diff    ci_low   ci_high        t      p  cohens_dz  first_wins_seeds  p_holm   win
+       32  qmix threshold           47.0647   37.2823   56.8470   9.8400 0.0000     1.7965                30  0.0000  True
+       32 mappo threshold         -810.2210 -841.8185 -778.6235 -52.4436 0.0000    -9.5749                 0  0.0000 False
+        4 mappo      ippo            1.1674    0.5899    1.7449   4.1344 0.0003     0.7548                24  0.0006  True
+        8 mappo      ippo            0.4383   -0.3989    1.2755   1.0708 0.2931     0.1955                14  0.2931 False
+       16 mappo      ippo         -117.2906 -138.7872  -95.7941 -11.1593 0.0000    -2.0374                 1  0.0000 False

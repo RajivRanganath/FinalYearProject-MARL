@@ -75,6 +75,56 @@ Full comparison incl. slotted baseline: [scaling_crossover.png](figures/scaling_
 **Next experiment this motivates (not yet run):** N=32 (the gap trend predicts a crossover there), a longer budget for MAPPO at N=16, and the capacity = N/2 cells, VDN, IQL and IPPO. Each needs a fresh final split; 72001-72030 is now consumed.
 
 
+## Pass 2: N=32 and MAPPO vs IPPO (final seeds 74001-74030, opened once)
+
+**Question (preregistered 2026-11-28T17:07 UTC, before pass-2 training):** Does the QMIX-minus-threshold trend from pass 1 (-40.2, -4.0, +6.5 at N=4, 8, 16) become a preregistered win at N=32; and does MAPPO's centralised critic beat IPPO's independent critics?
+
+### Preregistered comparisons (Holm over 5)
+
+- **qmix vs threshold at N=32:** **win** (+47.1, CI [37.3, 56.8], p_holm 2.9e-10, 30/30 seeds)
+- **mappo vs threshold at N=32:** not a win (-810.2, CI [-841.8, -778.6], p_holm 1.4e-29, 0/30 seeds)
+- **mappo vs ippo at N=4:** **win** (+1.2, CI [0.6, 1.7], p_holm 0.00055, 24/30 seeds)
+- **mappo vs ippo at N=8:** not a win (+0.4, CI [-0.4, 1.3], p_holm 0.29, 14/30 seeds)
+- **mappo vs ippo at N=16:** not a win (-117.3, CI [-138.8, -95.8], p_holm 2.1e-11, 1/30 seeds)
+
+### Learned minus threshold at every size on the pass-2 seeds
+
+Only the N=32 rows are preregistered primary comparisons; N=4-16 re-score pass-1 models on new seeds (descriptive replication).
+
+| policy | n_agents | minus_threshold | ci_low | ci_high | wins_of_30 |
+|---|---|---|---|---|---|
+| qmix | 4 | -44.864 | -51.623 | -38.106 | 0 |
+| qmix | 8 | -4.186 | -7.433 | -0.939 | 13 |
+| qmix | 16 | 10.34 | 4.23 | 16.451 | 21 |
+| qmix | 32 | 47.065 | 37.282 | 56.847 | 30 |
+| mappo | 4 | 1.978 | 0.069 | 3.888 | 19 |
+| mappo | 8 | 1.29 | -0.587 | 3.167 | 19 |
+| mappo | 16 | -457.417 | -481.887 | -432.947 | 0 |
+| mappo | 32 | -810.221 | -841.819 | -778.624 | 0 |
+| ippo | 4 | 0.811 | -1.326 | 2.948 | 15 |
+| ippo | 8 | 0.852 | -0.595 | 2.298 | 20 |
+| ippo | 16 | -340.127 | -355.436 | -324.817 | 0 |
+| mappo_from_n4 | 8 | -0.279 | -2.82 | 2.261 | 16 |
+| mappo_from_n4 | 16 | -3.989 | -6.157 | -1.821 | 6 |
+| mappo_from_n4 | 32 | -9.773 | -12.384 | -7.162 | 1 |
+| qmix_from_n4 | 8 | -55.028 | -60.756 | -49.3 | 0 |
+| qmix_from_n4 | 16 | -108.007 | -114.895 | -101.118 | 0 |
+| qmix_from_n4 | 32 | -210.095 | -219.447 | -200.743 | 0 |
+
+![pass 2](figures/scaling_gap_pass2.png)
+
+### Reading pass 2 (written after the one-time evaluation of 74001-74030)
+
+- **Preregistered crossover reached at N=32.** QMIX beats the causal threshold by **+47.1 reward per day (95% CI [37.3, 56.8], p_holm < 1e-4), on 30/30 test days.** It does so with 43% fewer channel blocks (912 vs 1600), 6% less energy per node, 38% less redundant sampling and fresher data (AoI 14.4 vs 15.9), at slightly lower recall (0.113 vs 0.121). This is the first preregistered learned-policy win in the project.
+- **The trend replicates on fresh seeds.** QMIX minus threshold on the pass-2 seeds is -44.9 (N=4), -4.2 (N=8), +10.3 (N=16, CI [4.2, 16.5]) and +47.1 (N=32). The N=16 CI now excludes zero, but N=16 was not a primary comparison in pass 2, so it is reported as descriptive replication only.
+- **The advantage comes from avoiding collisions.** As the 2-packet channel gets scarcer, learned restraint (sampling less when the channel is likely full) is worth more than the few events it misses.
+- **On-policy methods do not scale under the matched budget.** MAPPO collapses at N=16 and N=32 (recall 0.001 at N=32: it learns to sleep). IPPO collapses at N=16 too, less severely. This was declared in advance as a risk of the 180k-step budget.
+- **MAPPO vs IPPO:** the centralised critic helps at N=4 (+1.2, CI [0.6, 1.7], win), is neutral at N=8, and both collapse at N=16 (MAPPO worse). There is no evidence the centralised critic helps at scale under this budget.
+- **Transfer:** MAPPO trained at N=4 stays close to the threshold when run unchanged at 8, 16 and 32 nodes (-0.3, -4.0, -9.8), far better than MAPPO trained at those sizes. N=4-trained QMIX transfers poorly (-210 at N=32).
+
+**For the paper:** the claim is "cooperative MARL overtakes the strongest local rule once channel scarcity is high enough (capacity/N <= 1/16 here)", supported by one preregistered win at N=32 and a monotonic trend replicated on two independent seed sets. Limits: one scenario, one topology, three training seeds, simulation only.
+
+
 ## Heuristic sweep to N=64 (descriptive seeds 73001-73030)
 
 No learning involved: how fast fixed rules degrade as the channel gets scarcer.
@@ -108,24 +158,39 @@ No learning involved: how fast fixed rules degrade as the channel gets scarcer.
 
 | n_agents | algorithm | seed | status | minutes | val_reward | val_recall | selected_step |
 |---|---|---|---|---|---|---|---|
+| 4 | ippo | 101 | SUCCESS | 12.3 | 165.99 | 0.612 | 111744 |
+| 4 | ippo | 102 | SUCCESS | 7.0 | 167.433 | 0.613 | 167040 |
+| 4 | ippo | 103 | SUCCESS | 4.5 | 168.501 | 0.614 | 93312 |
 | 4 | mappo | 101 | SUCCESS | 6.4 | 165.72 | 0.611 | 167040 |
 | 4 | mappo | 102 | SUCCESS | 6.8 | 167.781 | 0.613 | 180864 |
 | 4 | mappo | 103 | SUCCESS | 6.6 | 168.582 | 0.614 | 180864 |
 | 4 | qmix | 101 | SUCCESS | 16.2 | 127.406 | 0.576 | 180288 |
 | 4 | qmix | 102 | SUCCESS | 15.9 | 122.691 | 0.569 | 180288 |
 | 4 | qmix | 103 | SUCCESS | 10.8 | 118.878 | 0.568 | 180288 |
+| 8 | ippo | 101 | SUCCESS | 16.1 | -82.758 | 0.391 | 180864 |
+| 8 | ippo | 102 | SUCCESS | 13.6 | -81.866 | 0.389 | 180864 |
+| 8 | ippo | 103 | SUCCESS | 13.5 | -81.303 | 0.391 | 148608 |
 | 8 | mappo | 101 | SUCCESS | 8.6 | -82.704 | 0.39 | 167040 |
 | 8 | mappo | 102 | SUCCESS | 8.6 | -82.482 | 0.389 | 180864 |
 | 8 | mappo | 103 | SUCCESS | 6.9 | -81.05 | 0.391 | 167040 |
 | 8 | qmix | 101 | SUCCESS | 25.5 | -92.846 | 0.383 | 54720 |
 | 8 | qmix | 102 | SUCCESS | 25.7 | -90.466 | 0.385 | 54720 |
 | 8 | qmix | 103 | SUCCESS | 25.8 | -85.254 | 0.389 | 54720 |
+| 16 | ippo | 101 | SUCCESS | 20.9 | -1522.996 | 0.001 | 167040 |
+| 16 | ippo | 102 | SUCCESS | 20.7 | -932.084 | 0.166 | 180864 |
+| 16 | ippo | 103 | SUCCESS | 20.1 | -785.282 | 0.2 | 167040 |
 | 16 | mappo | 101 | SUCCESS | 10.2 | -1417.931 | 0.027 | 167040 |
 | 16 | mappo | 102 | SUCCESS | 10.3 | -1354.324 | 0.046 | 130176 |
 | 16 | mappo | 103 | SUCCESS | 10.2 | -762.474 | 0.209 | 148608 |
 | 16 | qmix | 101 | SUCCESS | 42.1 | -735.757 | 0.216 | 145440 |
 | 16 | qmix | 102 | SUCCESS | 42.2 | -729.539 | 0.218 | 163584 |
 | 16 | qmix | 103 | SUCCESS | 42.5 | -743.767 | 0.217 | 72864 |
+| 32 | mappo | 101 | SUCCESS | 29.7 | -3208.413 | 0.001 | 19584 |
+| 32 | mappo | 102 | SUCCESS | 29.2 | -3215.735 | 0.0 | 1152 |
+| 32 | mappo | 103 | SUCCESS | 29.2 | -3216.0 | 0.0 | 1152 |
+| 32 | qmix | 101 | SUCCESS | 73.7 | -2292.564 | 0.11 | 163584 |
+| 32 | qmix | 102 | SUCCESS | 73.5 | -2351.691 | 0.112 | 145440 |
+| 32 | qmix | 103 | SUCCESS | 73.6 | -2322.401 | 0.112 | 180288 |
 
 ## Limitations declared in advance
 

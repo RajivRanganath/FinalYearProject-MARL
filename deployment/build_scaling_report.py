@@ -92,6 +92,64 @@ def _gap_figure(comps: pd.DataFrame, summary: pd.DataFrame) -> None:
     fig.savefig(OUT / "figures" / "scaling_gap.png", dpi=160)
 
 
+def _pass2_section() -> list:
+    """Pass 2 (N=32, MAPPO vs IPPO) on final seeds 74001-74030."""
+    final = OUT / "final_pass2"
+    if not (final / "CONSUMPTION_COMPLETE.json").exists():
+        return []
+    import numpy as np
+    from scipy import stats
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plan = json.loads((OUT / "PREREGISTRATION_PASS2.json").read_text())
+    comps = pd.read_csv(final / "paired_comparisons.csv")
+    raw = pd.read_csv(final / "per_seed.csv")
+    gaps = []
+    for alg in ("qmix", "mappo", "ippo", "mappo_from_n4", "qmix_from_n4"):
+        for n in sorted(raw.n_agents.unique()):
+            cell = raw[raw.n_agents == n].set_index(["policy", "environment_seed"])["reward"]
+            if alg not in cell.index.get_level_values(0):
+                continue
+            d = (cell[alg] - cell["threshold"]).to_numpy()
+            half = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+            gaps.append({"policy": alg, "n_agents": n, "minus_threshold": d.mean(),
+                         "ci_low": d.mean() - half, "ci_high": d.mean() + half,
+                         "wins_of_30": int((d > 0).sum())})
+    gaps = pd.DataFrame(gaps)
+
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    for alg, color in (("qmix", "#2a6fdb"), ("mappo_from_n4", "#e07a1f")):
+        g = gaps[gaps.policy == alg].sort_values("n_agents")
+        ax.errorbar(g.n_agents, g.minus_threshold, yerr=[g.minus_threshold - g.ci_low, g.ci_high - g.minus_threshold],
+                    marker="o", capsize=3, color=color, label={"qmix": "QMIX (trained at each N)",
+                                                              "mappo_from_n4": "MAPPO trained at N=4, run unchanged"}[alg])
+    ax.axhline(0, color="black", lw=0.8)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks([4, 8, 16, 32], ["4", "8", "16", "32"])
+    ax.minorticks_off()
+    ax.set(xlabel="agents (2-packet channel)", ylabel="reward minus threshold (95% CI)",
+           title="Pass 2 seeds 74001-74030: learned minus threshold")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(OUT / "figures" / "scaling_gap_pass2.png", dpi=160)
+
+    verdict = [f"- **{r.first} vs {r.second} at N={r.n_agents}:** "
+               + ("**win** " if r.win else "not a win ")
+               + f"({r.mean_reward_diff:+.1f}, CI [{r.ci_low:.1f}, {r.ci_high:.1f}], p_holm {r.p_holm:.2g}, "
+               f"{r.first_wins_seeds}/30 seeds)" for r in comps.itertuples()]
+    notes = OUT / "INTERPRETATION_PASS2.md"
+    return ["## Pass 2: N=32 and MAPPO vs IPPO (final seeds 74001-74030, opened once)", "",
+            f"**Question (preregistered {plan['written_utc'][:16]} UTC, before pass-2 training):** {plan['question']}", "",
+            "### Preregistered comparisons (Holm over 5)", "", *verdict, "",
+            "### Learned minus threshold at every size on the pass-2 seeds", "",
+            "Only the N=32 rows are preregistered primary comparisons; N=4-16 re-score pass-1 models on new seeds "
+            "(descriptive replication).", "",
+            _table(gaps), "", "![pass 2](figures/scaling_gap_pass2.png)", "",
+            *([notes.read_text(), ""] if notes.exists() else [])]
+
+
 def main() -> None:
     plan = json.loads((OUT / "PREREGISTRATION.json").read_text())
     parts = [
@@ -139,6 +197,8 @@ def main() -> None:
             parts += [notes.read_text(), ""]
     else:
         parts += ["## Final evaluation", "", "Not yet run (`deployment/evaluate_scaling.py`).", ""]
+
+    parts += _pass2_section()
 
     sweep_path = OUT / "heuristic_sweep" / "summary.csv"
     if sweep_path.exists():

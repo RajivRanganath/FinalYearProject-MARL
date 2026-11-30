@@ -1,5 +1,12 @@
 # Cooperative MARL for Energy-Harvesting Sensor Scheduling
 
+## Headline result
+
+- **At 32 nodes, learned coordination wins.** In a preregistered scaling study (two-packet shared channel, ring topology, 180k training steps), QMIX beats a causal threshold heuristic by **+47.1 reward per day** (95% CI [37.3, 56.8], Holm p < 1e-4, ahead on 30 of 30 once-opened test days), with 43% fewer channel collisions and 6% less energy per node. See [the scaling report](results/scaling/REPORT.md).
+- **At 4 nodes, the simple rule wins.** The QMIX minus threshold gap goes -44.9, -4.2, +10.3, +47.1 at N = 4, 8, 16, 32: learned restraint only pays off once many agents compete for the same channel.
+- **int8 deployment:** quantized policies keep 99.7% action agreement but lose 21% of episode reward; recalibrating on recorded trajectories recovers it.
+- Simulation only, one scenario. The rest of this README documents how the 4-node negative result was reached without forcing QMIX to win.
+
 This project asks a deliberately neutral research question:
 
 > When does cooperative MARL provide an advantage over simple adaptive heuristics for energy-harvesting sensor networks?

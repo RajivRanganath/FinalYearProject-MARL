@@ -18,6 +18,8 @@ Two source repairs landed after every run and every evaluation above had already
 
 To test the corrected current environment/evaluator without rewriting history, a new protocol locked fresh selection seeds `61001`--`61020`, final seeds `62001`--`62030`, the promotion rule, the three frozen Extended ONNX replicas, and the complete listed analysis fingerprint set before evaluation. Unanimous voting passed selection; on the one-time final split it improved reward over the replica mean by 3.70 (95% CI [2.10, 5.30], Holm p=4.31e-4), with small recall, energy, and redundancy improvements. The causal threshold still had 4.95 higher reward (95% CI [1.46, 8.44]), used 0.75 less energy, and produced 4.27 fewer redundant samples; recall and coverage differences were unresolved, while the ensemble had 0.32 lower AoI. This is current-code replication of **historical frozen weights**, not current-code retraining or hardware validation. See [the preregistration](results/current_confirmation/PREREGISTRATION.json) and [final report](results/current_confirmation/final/REPORT.md).
 
+A Phase 2 scaling study then asks when learned coordination overtakes the threshold as the network grows while the shared channel stays at two packets. QMIX and MAPPO were trained at 4, 8, 16 and 32 agents (IPPO at 4, 8 and 16) with the same reward and physics, and evaluated on two preregistered, once-opened final splits (`72001`--`72030`, `74001`--`74030`). The QMIX-minus-threshold reward gap rises with scale on both splits: −44.9, −4.2, +10.3 and **+47.1** at N = 4, 8, 16 and 32 on the pass-2 seeds. The N = 32 comparison meets the preregistered decision rule (95% CI [37.3, 56.8], Holm p < 1e-4, QMIX ahead on 30/30 seeds), with 43% fewer channel collisions and lower per-node energy at slightly lower recall. MAPPO and IPPO collapse to mostly sleeping at N ≥ 16 within the 180k-step budget; MAPPO beats IPPO only at N = 4. See [the scaling report](results/scaling/REPORT.md).
+
 The complete measured result, confidence intervals, paired tests, ablations, limitations, and negative-result interpretation are in [FINAL_RESEARCH_REPORT.md](FINAL_RESEARCH_REPORT.md).
 
 ## Scientific design
@@ -71,6 +73,10 @@ deployment/evaluate_current_confirmation.py fresh current-code frozen-policy rep
 deployment/ablation_study.py retrain-and-evaluate QMIX ablations
 deployment/generate_plots.py 13 data-derived scientific figures
 deployment/build_final_report.py artifact-derived final report
+environment/scaled_env.py    variable-N wrapper for the scaling study
+deployment/evaluate_scaling.py       scaling pass 1 (N = 4/8/16) and heuristic sweep to N = 64
+deployment/evaluate_scaling_pass2.py scaling pass 2 (N = 32, MAPPO vs IPPO)
+deployment/build_scaling_report.py   artifact-derived scaling report
 results/sanity/              gate evidence
 results/experiments/         configs, validation decisions, checkpoints, logs
 results/learned_models/      selected full-policy ONNX exports
@@ -80,6 +86,7 @@ results/ablations/           ablation data and paired comparisons
 results/training_v2/         frozen selection and final continuation results
 results/training_v3/         frozen ensemble selection, final results, and audit
 results/current_confirmation/ prelocked current evaluator/environment replication
+results/scaling/             Phase 2 scaling runs, models, final splits, figures and report
 results/figures/             final plots and source manifest
 results/environment_drift.json        post-hoc source-repair disclosure record
 results/environment_drift_impact.json measured effect of the feasibility repair
@@ -130,6 +137,18 @@ venv/bin/python deployment/audit_training_v3.py
 ```
 
 Selection seeds `231`--`250` are development-only. Final seeds `4001`--`4030` were evaluated once after unanimous voting was promoted and model/analysis hashes were frozen. They are now consumed; the final command is intentionally omitted from the reproduction workflow to prevent accidental reuse.
+
+## Phase 2 scaling study
+
+Training adds `--n-agents` and the on-policy algorithms `mappo` and `ippo`; runs, ONNX exports and logs go to `results/scaling/` and never overwrite the earlier studies. QMIX uses the `improved` profile (no agent ID, neighbour signal masked), so policies are size-agnostic and can be deployed zero-shot at other N:
+
+```bash
+venv/bin/python training/train_all.py --profile improved --alg qmix --seeds 101,102,103 --regime coordinated --scenario volatile --n-agents 32
+venv/bin/python deployment/evaluate_scaling.py --heuristic-sweep   # descriptive seeds 73001-73030
+venv/bin/python deployment/build_scaling_report.py
+```
+
+Both plans were written before training: [pass 1](results/scaling/PREREGISTRATION.json) and [pass 2](results/scaling/PREREGISTRATION_PASS2.json). Checkpoints are selected on validation seeds `201`--`210`. Final seeds `72001`--`72030` and `74001`--`74030` are consumed; the final-split commands are omitted here to prevent accidental reuse. Not yet run: VDN and IQL at scale, capacity proportional to N, longer on-policy training, hardware.
 
 ## Source drift and what the corrected low-LR experiment now requires
 

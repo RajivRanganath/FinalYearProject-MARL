@@ -25,3 +25,11 @@ results/final/*/reward_components.csv
 *.th
 # Regenerable quantization comparison models (hardware_eval/compare_quantization.py)
 hardware_eval/quant_variants/
+
+# Local-only material (not part of the code repository)
+MARL_Paper/
+Literature_survey/
+*.pptx
+
+# Understand-Anything knowledge graph data
+.ua/

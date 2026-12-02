@@ -44,7 +44,8 @@ def run(_run, _config, _log):
     except:
         map_name = _config["env_args"]["key"]
     unique_token = (
-        f"{_config['name']}_seed{_config['seed']}_{map_name}_{datetime.datetime.now()}"
+        # No ':' in the token: it becomes a directory name, and Windows rejects colons.
+        f"{_config['name']}_seed{_config['seed']}_{map_name}_{datetime.datetime.now():%Y-%m-%d_%H-%M-%S.%f}"
     )
 
     args.unique_token = unique_token
@@ -139,6 +140,12 @@ def run_sequential(args, logger):
 
     # Give runner the scheme
     runner.setup(scheme=scheme, groups=groups, preprocess=preprocess, mac=mac)
+
+    # Curriculum warm start: actor weights only (the critic's input size depends on N).
+    # Before the learner exists, so PPO's old_mac copy starts from the same weights.
+    if args.init_agent_path:
+        mac.load_models(args.init_agent_path)
+        logger.console_logger.info(f"Initialised agent from {args.init_agent_path}")
 
     # Learner
     learner = le_REGISTRY[args.learner](mac, buffer.scheme, logger, args)

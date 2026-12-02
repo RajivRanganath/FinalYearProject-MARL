@@ -1,0 +1,270 @@
+[
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/2304",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1279.0468810356301,
+    "std_team_reward": 284.0341963285983,
+    "mean_event_recall": 0.10131686775680389,
+    "mean_sample_fraction": 0.08296440972222222,
+    "action_counts": [
+      31838,
+      14242
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/39168",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.8999999999942,
+    "std_team_reward": 410.61246936740815,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 0.0,
+    "action_counts": [
+      46080,
+      0
+    ],
+    "chooses_both_actions": false
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/76032",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.034999999994,
+    "std_team_reward": 410.75617466786605,
+    "mean_event_recall": 0.00024051678723692127,
+    "mean_sample_fraction": 0.00015190972222222222,
+    "action_counts": [
+      46073,
+      7
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/112896",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.904999999994,
+    "std_team_reward": 410.6088449891625,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 2.1701388888888886e-05,
+    "action_counts": [
+      46079,
+      1
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/149760",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1523.7986333333272,
+    "std_team_reward": 409.40982585081787,
+    "mean_event_recall": 0.00028466404006360815,
+    "mean_sample_fraction": 0.0003255208333333333,
+    "action_counts": [
+      46062,
+      18
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/186624",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1521.7079444444385,
+    "std_team_reward": 408.9683669439547,
+    "mean_event_recall": 0.0008661006391049997,
+    "mean_sample_fraction": 0.0006293402777777778,
+    "action_counts": [
+      46044,
+      36
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/223488",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1517.316130869125,
+    "std_team_reward": 410.1549534869632,
+    "mean_event_recall": 0.00228790007631818,
+    "mean_sample_fraction": 0.001345486111111111,
+    "action_counts": [
+      45995,
+      85
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/260352",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1286.732018953267,
+    "std_team_reward": 281.2059700407687,
+    "mean_event_recall": 0.062020980456371055,
+    "mean_sample_fraction": 0.020789930555555558,
+    "action_counts": [
+      44926,
+      1154
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/297216",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1026.283784376734,
+    "std_team_reward": 198.96147151435,
+    "mean_event_recall": 0.1315428281396451,
+    "mean_sample_fraction": 0.04791666666666666,
+    "action_counts": [
+      42877,
+      3203
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/334080",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -810.0779459873463,
+    "std_team_reward": 208.8951481891443,
+    "mean_event_recall": 0.20207983705933671,
+    "mean_sample_fraction": 0.07760416666666667,
+    "action_counts": [
+      39027,
+      7053
+    ],
+    "chooses_both_actions": true,
+    "optimizer_learning_rates": [
+      0.0003
+    ],
+    "optimizer_lr_matches_config": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed102/20261201T215316.261619Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02 03:23:19.234520/361728",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1272.980516100563,
+    "std_team_reward": 324.664709509887,
+    "mean_event_recall": 0.06770689689972043,
+    "mean_sample_fraction": 0.02384982638888889,
+    "action_counts": [
+      44541,
+      1539
+    ],
+    "chooses_both_actions": true
+  }
+]

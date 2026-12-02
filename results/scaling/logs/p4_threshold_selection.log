@@ -1,0 +1,6 @@
+tuned threshold n=4: tau=0.5 p=1.0 val reward 168.03
+tuned threshold n=8: tau=0.5 p=1.0 val reward -81.31
+tuned threshold n=16: tau=0.5 p=1.0 val reward -756.55
+tuned threshold n=32: tau=0.8 p=1.0 val reward -2322.15
+tuned threshold n=64: tau=0.5 p=0.25 val reward -4857.78
+wrote C:\Users\SCL\Downloads\MARL_transfer\FinalYearProject-MARL\results\scaling\pass4_threshold_selection.json

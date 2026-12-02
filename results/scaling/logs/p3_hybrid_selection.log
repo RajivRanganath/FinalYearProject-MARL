@@ -1,0 +1,5 @@
+hybrid n=4: margins [0.0, 0.0873, 0.1669, 0.2957, 0.4676, inf] rewards [122.99, 161.76, 166.39, 162.75, 160.58, 160.58]
+hybrid n=8: margins [0.0, 0.1723, 0.2428, 0.33, 0.4353, inf] rewards [-89.52, -82.77, -82.08, -82.06, -81.78, -81.76]
+hybrid n=16: margins [0.0, 0.1523, 0.2302, 0.325, 0.4657, inf] rewards [-736.35, -752.83, -756.78, -756.91, -756.84, -756.84]
+hybrid n=32: margins [0.0, 0.0408, 0.072, 0.1144, 0.1721, inf] rewards [-2322.22, -2324.03, -2344.81, -2358.54, -2367.02, -2367.57]
+wrote /Users/rajiv/Desktop/FinalYearProject-MARL/results/scaling/pass3_hybrid_selection.json

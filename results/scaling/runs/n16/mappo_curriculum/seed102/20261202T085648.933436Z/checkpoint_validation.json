@@ -1,0 +1,246 @@
+[
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/2304",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.5907540681542,
+    "std_team_reward": 240.2961579124024,
+    "mean_event_recall": 0.22400089493031428,
+    "mean_sample_fraction": 0.09893663194444444,
+    "action_counts": [
+      35044,
+      11036
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/16128",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.6253702297704,
+    "std_team_reward": 238.91092390492275,
+    "mean_event_recall": 0.22356004099137056,
+    "mean_sample_fraction": 0.09863281250000001,
+    "action_counts": [
+      35134,
+      10946
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/29952",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.9050859140863,
+    "std_team_reward": 237.7415828179845,
+    "mean_event_recall": 0.223004061754136,
+    "mean_sample_fraction": 0.0984157986111111,
+    "action_counts": [
+      35235,
+      10845
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/43776",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.2424693639696,
+    "std_team_reward": 237.33098915939803,
+    "mean_event_recall": 0.22291471248486988,
+    "mean_sample_fraction": 0.09835069444444444,
+    "action_counts": [
+      35283,
+      10797
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/57600",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.0212669552672,
+    "std_team_reward": 239.12560610508046,
+    "mean_event_recall": 0.22369649724658572,
+    "mean_sample_fraction": 0.09869791666666668,
+    "action_counts": [
+      35161,
+      10919
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/71424",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -754.5417045787548,
+    "std_team_reward": 239.3999079677501,
+    "mean_event_recall": 0.22254262161903154,
+    "mean_sample_fraction": 0.09791666666666668,
+    "action_counts": [
+      35457,
+      10623
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/85248",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -757.4272487012987,
+    "std_team_reward": 238.06025813256832,
+    "mean_event_recall": 0.21882059455370814,
+    "mean_sample_fraction": 0.0943576388888889,
+    "action_counts": [
+      36378,
+      9702
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/99072",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.9161976745478,
+    "std_team_reward": 240.8060794657947,
+    "mean_event_recall": 0.22006898825483284,
+    "mean_sample_fraction": 0.09574652777777778,
+    "action_counts": [
+      36130,
+      9950
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/112896",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -752.7792885947388,
+    "std_team_reward": 240.08716022346655,
+    "mean_event_recall": 0.2214793032732924,
+    "mean_sample_fraction": 0.09663628472222223,
+    "action_counts": [
+      35904,
+      10176
+    ],
+    "chooses_both_actions": true,
+    "optimizer_learning_rates": [
+      0.0003
+    ],
+    "optimizer_lr_matches_config": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed102/20261202T085648.933436Z/models/mappo_seed102_iot_coordinated_n16_2026-12-02_14-26-55.039023/122112",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -753.003693900544,
+    "std_team_reward": 241.17035955932002,
+    "mean_event_recall": 0.2227795859240756,
+    "mean_sample_fraction": 0.09809027777777779,
+    "action_counts": [
+      35518,
+      10562
+    ],
+    "chooses_both_actions": true
+  }
+]

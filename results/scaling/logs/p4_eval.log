@@ -1,0 +1,77 @@
+n4 threshold done
+n8 threshold done
+n4 tuned_threshold done
+n4 battery_threshold done
+n16 threshold done
+n8 tuned_threshold done
+n4 greedy done
+n4 slotted_threshold done
+n8 battery_threshold done
+n32 threshold done
+n16 tuned_threshold done
+n8 greedy done
+n8 slotted_threshold done
+n4 qmix done
+n16 battery_threshold done
+n64 threshold done
+n32 tuned_threshold done
+n16 greedy done
+n16 slotted_threshold done
+n8 qmix done
+n32 battery_threshold done
+n64 tuned_threshold done
+n32 greedy done
+n8 mappo_curriculum done
+n32 slotted_threshold done
+n64 battery_threshold done
+n16 qmix done
+n64 greedy done
+n64 slotted_threshold done
+n16 mappo_tuned done
+n32 qmix done
+n16 mappo_curriculum done
+n32 mappo_tuned done
+n32 mappo_curriculum done
+n64 qmix done
+cell            policy    reward  recall  energy  mean_aoi  redundancy  channel_blocks
+ n16 battery_threshold  -771.501   0.221   1.469     8.642      64.933         658.200
+ n16            greedy -1551.918   0.123   1.849     6.464     288.000        4020.667
+ n16  mappo_curriculum  -759.481   0.220   1.407     9.847      55.556         531.222
+ n16       mappo_tuned  -787.361   0.209   1.248    17.004      44.244         393.289
+ n16              qmix  -750.767   0.216   1.371     9.630      46.507         390.720
+ n16 slotted_threshold -1127.515   0.104   0.481    28.834      29.300           0.000
+ n16         threshold  -768.037   0.222   1.456     9.295      64.167         648.667
+ n16   tuned_threshold  -769.775   0.222   1.474     9.158      66.100         670.867
+ n32 battery_threshold -2058.438   0.119   0.926    13.233      71.333        1731.133
+ n32            greedy -3209.403   0.063   0.949    14.044     288.000        8640.000
+ n32  mappo_curriculum -1980.475   0.120   0.851    17.357      45.511         930.078
+ n32       mappo_tuned -2756.686   0.009   0.114   140.687       0.878          18.722
+ n32              qmix -1984.921   0.117   0.863    15.372      44.173         933.207
+ n32 slotted_threshold -2424.115   0.051   0.248    53.952      25.067           0.000
+ n32         threshold -2018.632   0.124   0.905    15.702      65.867        1523.767
+ n32   tuned_threshold -1987.603   0.113   0.752    18.681      32.700         612.267
+  n4 battery_threshold   157.579   0.590   2.734     5.848      50.367          37.633
+  n4            greedy  -198.933   0.320   4.850     8.736     184.267         354.067
+  n4              qmix   124.664   0.564   3.260     5.197      61.811          45.244
+  n4 slotted_threshold    17.190   0.417   1.805     7.975      30.333           0.000
+  n4         threshold   169.953   0.604   2.782     5.653      51.600          38.600
+  n4   tuned_threshold   172.220   0.607   2.827     5.587      52.900          40.100
+ n64 battery_threshold -5283.162   0.054   0.499    26.855     135.800        7950.900
+ n64            greedy -6620.875   0.031   0.499    28.361     288.000       17856.000
+ n64              qmix -4542.438   0.048   0.370    29.868      18.240         969.713
+ n64 slotted_threshold -4939.926   0.026   0.146    82.954      23.833           0.000
+ n64         threshold -4647.862   0.066   0.498    30.623      62.867        3403.800
+ n64   tuned_threshold -4440.445   0.058   0.399    35.540      14.767         578.433
+  n8 battery_threshold   -69.647   0.397   2.120     6.264      58.900         206.667
+  n8            greedy  -593.561   0.233   3.339     3.945     253.333        1473.367
+  n8  mappo_curriculum   -65.655   0.400   2.145     6.242      60.511         213.311
+  n8              qmix   -70.627   0.396   2.123     6.293      59.133         205.478
+  n8 slotted_threshold  -372.325   0.211   0.929    15.051      29.200           0.000
+  n8         threshold   -66.101   0.399   2.130     6.309      59.600         210.233
+  n8   tuned_threshold   -66.330   0.400   2.160     6.200      61.500         217.600
+cell            first          second  mean_reward_diff    ci_low  ci_high        t      p  cohens_dz  first_wins_seeds  p_holm   win
+ n16             qmix tuned_threshold           19.0080   13.8398  24.1762   7.5221 0.0000     1.3733                28  0.0000  True
+ n32             qmix tuned_threshold            2.6822   -8.3979  13.7622   0.4951 0.6243     0.0904                16  0.6243 False
+ n64             qmix tuned_threshold         -101.9920 -114.9048 -89.0793 -16.1544 0.0000    -2.9494                 0  0.0000 False
+ n32 mappo_curriculum     mappo_tuned          776.2116  746.8581 805.5651  54.0832 0.0000     9.8742                30  0.0000  True
+ n32 mappo_curriculum tuned_threshold            7.1287   -2.7958  17.0533   1.4691 0.1526     0.2682                21  0.3052 False

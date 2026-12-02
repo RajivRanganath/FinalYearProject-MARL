@@ -1,0 +1,98 @@
+{
+  "status": "PRELOCKED_BEFORE_EVALUATION",
+  "pass": 3,
+  "written_utc": "2026-12-01T17:34:10.317453+00:00",
+  "context": "Written before any pass-3 training run started. Pass-1 (72001-72030) and pass-2 (74001-74030) final splits are consumed and not reused.",
+  "question": "Is QMIX's N=32 win caused by channel scarcity; does it depend on the QMIX mixer (vs VDN, IQL, QTRAN); does it extend to N=64; does a mean-field neighbour input help; can tuned MAPPO avoid collapse at N>=16; and can a Q-gap-gated threshold/QMIX hybrid beat the threshold at N=4?",
+  "regime": "coordinated",
+  "scenario": "volatile",
+  "new_training": {
+    "qmix@n32c16": "QMIX, N=32, channel capacity 16 (= N/2)",
+    "vdn@n32": "VDN, N=32",
+    "iql@n32": "IQL, N=32",
+    "qtran@n32": "QTRAN (EPyMARL qtran_learner, PyMARL qtran_base defaults), N=32",
+    "qmix@n64": "QMIX, N=64",
+    "qmix_mf@n32": "QMIX with the lagged neighbour sampling rate (mean neighbour action, the mean-field input) left unmasked, N=32",
+    "mappo_tuned@n16": "MAPPO, 8 rollouts/update, entropy_coef 0.01, 360000 env steps",
+    "mappo_tuned@n32": "same as mappo_tuned@n16 at N=32"
+  },
+  "reused_models": "pass-1/pass-2 QMIX and MAPPO ONNX models at N=4,8,16,32 (unchanged)",
+  "training": "profile 'improved' (no agent ID, neighbour signal masked unless variant mf), seeds 101,102,103, 180000 env steps unless stated",
+  "checkpoint_selection": "max mean team reward on validation seeds 201-210",
+  "hybrid": {
+    "definition": "per agent and step: take the QMIX greedy action if |Q(sample)-Q(sleep)| >= m, else the threshold-rule action; QMIX is queried every step so its recurrent state stays current; each of the 3 replicas is gated separately and results averaged",
+    "margin_grid": "quantiles 0, 0.25, 0.5, 0.75, 0.9 and 1.0 of |Q-gap| recorded on validation seeds 201-210 for that N (quantile 1.0 ~ pure threshold, 0 = pure QMIX)",
+    "selection": "per N in 4,8,16,32, the margin with the highest mean validation reward on seeds 201-210; ties go to the larger margin; written to results/scaling/pass3_hybrid_selection.json before the final split is opened"
+  },
+  "final_seeds": "75001-75030, opened once via FinalSplitLock",
+  "aggregation": "three training replicas averaged within each environment seed",
+  "primary_endpoint": "episode reward",
+  "primary_comparisons": [
+    {
+      "cell": "n32c16",
+      "first": "qmix",
+      "second": "threshold"
+    },
+    {
+      "cell": "interaction",
+      "first": "qmix-threshold @ n32 (capacity 2)",
+      "second": "qmix-threshold @ n32c16",
+      "note": "paired by seed; positive = the QMIX advantage shrinks when the channel is not scarce"
+    },
+    {
+      "cell": "n32",
+      "first": "vdn",
+      "second": "threshold"
+    },
+    {
+      "cell": "n32",
+      "first": "iql",
+      "second": "threshold"
+    },
+    {
+      "cell": "n32",
+      "first": "qtran",
+      "second": "threshold"
+    },
+    {
+      "cell": "n32",
+      "first": "qmix",
+      "second": "vdn"
+    },
+    {
+      "cell": "n64",
+      "first": "qmix",
+      "second": "threshold"
+    },
+    {
+      "cell": "n32",
+      "first": "qmix_mf",
+      "second": "qmix"
+    },
+    {
+      "cell": "n32",
+      "first": "mappo_tuned",
+      "second": "threshold"
+    },
+    {
+      "cell": "n16",
+      "first": "mappo_tuned",
+      "second": "mappo"
+    },
+    {
+      "cell": "n4",
+      "first": "hybrid",
+      "second": "threshold"
+    }
+  ],
+  "test": "two-sided paired t-test over the 30 environment seeds, Holm correction over all 11 comparisons",
+  "decision_rule": "a comparison is a win for `first` iff the 95% CI of the mean paired difference is above 0 and Holm-adjusted p <= 0.05",
+  "descriptive_only": "all other policy/size cells (hybrid at N=8-32, heuristics, secondary metrics, n64 heuristic baselines)",
+  "known_limitations_declared_in_advance": [
+    "180k env steps for value-based learners as in passes 1-2; QTRAN uses untuned PyMARL defaults",
+    "MAPPO tuning is a single predeclared configuration, not a sweep",
+    "mean-field here means the existing lagged neighbour-rate input, not a full MF-Q implementation",
+    "graph/communication-based agents are not included in pass 3",
+    "simulation only"
+  ]
+}

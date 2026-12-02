@@ -1,0 +1,21 @@
+01:06 resume 70606
+01:09 resume 70604
+01:12 start iql 32 - - 180000 102
+01:15 start iql 32 - - 180000 103
+01:18 start qtran 32 - - 180000 101
+01:47 start qtran 32 - - 180000 102
+01:50 start qtran 32 - - 180000 103
+02:02 start qmix 32 - mf 180000 101
+02:07 start qmix 32 - mf 180000 102
+02:44 start qmix 32 - mf 180000 103
+03:05 start mappo 32 - tuned 360000 101
+03:10 start mappo 32 - tuned 360000 102
+03:13 start mappo 32 - tuned 360000 103
+03:17 start mappo 16 - tuned 360000 101
+03:23 start mappo 16 - tuned 360000 102
+03:29 start mappo 16 - tuned 360000 103
+03:32 start qmix 64 - - 180000 101
+03:37 start qmix 64 - - 180000 102
+04:23 start qmix 64 - - 180000 103
+05:15 training done
+05:23 eval rc=0

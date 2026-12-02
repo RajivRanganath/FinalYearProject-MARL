@@ -1,0 +1,137 @@
+{
+  "validation_seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "rule": {
+    "definition": "per agent and step: take the QMIX greedy action if |Q(sample)-Q(sleep)| >= m, else the threshold-rule action; QMIX is queried every step so its recurrent state stays current; each of the 3 replicas is gated separately and results averaged",
+    "margin_grid": "quantiles 0, 0.25, 0.5, 0.75, 0.9 and 1.0 of |Q-gap| recorded on validation seeds 201-210 for that N (quantile 1.0 ~ pure threshold, 0 = pure QMIX)",
+    "selection": "per N in 4,8,16,32, the margin with the highest mean validation reward on seeds 201-210; ties go to the larger margin; written to results/scaling/pass3_hybrid_selection.json before the final split is opened"
+  },
+  "by_n": {
+    "4": {
+      "n": 4,
+      "quantiles": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0
+      ],
+      "margins": [
+        2.6166439056396484e-05,
+        0.08730430528521538,
+        0.16693397611379623,
+        0.2956959903240204,
+        0.4675857931375504,
+        Infinity
+      ],
+      "validation_reward": [
+        122.99166666666665,
+        161.76228888888892,
+        166.38718888888891,
+        162.7451111111111,
+        160.57850000000002,
+        160.57850000000002
+      ],
+      "selected_quantile": 0.5,
+      "selected_margin": 0.16693397611379623
+    },
+    "8": {
+      "n": 8,
+      "quantiles": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0
+      ],
+      "margins": [
+        1.0699033737182617e-05,
+        0.1723063960671425,
+        0.24278489500284195,
+        0.3299964740872383,
+        0.43527555167675014,
+        Infinity
+      ],
+      "validation_reward": [
+        -89.52204920634924,
+        -82.76569682539684,
+        -82.07545238095238,
+        -82.0564523809524,
+        -81.78048571428573,
+        -81.76348571428574
+      ],
+      "selected_quantile": 1.0,
+      "selected_margin": Infinity
+    },
+    "16": {
+      "n": 16,
+      "quantiles": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0
+      ],
+      "margins": [
+        4.231929779052734e-06,
+        0.15225795656442642,
+        0.2302379310131073,
+        0.32499009370803833,
+        0.4657194018363953,
+        Infinity
+      ],
+      "validation_reward": [
+        -736.3545641247641,
+        -752.8296695785697,
+        -756.7823111129612,
+        -756.9090362119364,
+        -756.8443065823068,
+        -756.8443065823068
+      ],
+      "selected_quantile": 0.0,
+      "selected_margin": 4.231929779052734e-06
+    },
+    "32": {
+      "n": 32,
+      "quantiles": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        0.9,
+        1.0
+      ],
+      "margins": [
+        4.172325134277344e-07,
+        0.040765054523944855,
+        0.07201370596885681,
+        0.1144116073846817,
+        0.17210362553596498,
+        Infinity
+      ],
+      "validation_reward": [
+        -2322.2189315279275,
+        -2324.0348713879584,
+        -2344.8137560591326,
+        -2358.5425100496686,
+        -2367.020996750534,
+        -2367.5742320785585
+      ],
+      "selected_quantile": 0.0,
+      "selected_margin": 4.172325134277344e-07
+    }
+  }
+}

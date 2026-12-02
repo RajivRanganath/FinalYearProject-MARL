@@ -1,0 +1,8 @@
+qmix 64 - - 180000
+qmix 32 16 - 180000
+vdn 32 - - 180000
+iql 32 - - 180000
+qtran 32 - - 180000
+qmix 32 - mf 180000
+mappo 32 - tuned 360000
+mappo 16 - tuned 360000

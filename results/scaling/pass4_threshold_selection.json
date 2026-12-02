@@ -1,0 +1,827 @@
+{
+  "validation_seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "rule": {
+    "definition": "sample iff event proxy >= tau and the action mask allows sampling, then keep the sample with probability p (independent per agent and step, RNG seeded by the environment seed)",
+    "grid": {
+      "tau": [
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8
+      ],
+      "p": [
+        1.0,
+        0.5,
+        0.25,
+        0.125,
+        0.0625,
+        0.03125
+      ]
+    },
+    "selection": "per N in 4, 8, 16, 32, 64: maximum mean team reward over validation seeds 201-210 (the seeds used for QMIX checkpoint selection); ties go to the earlier grid entry (tau ascending, then p descending); written once to pass4_threshold_selection.json before the final seeds are opened"
+  },
+  "by_n": {
+    "4": {
+      "n": 4,
+      "grid": [
+        {
+          "tau": 0.4,
+          "p": 1.0,
+          "validation_reward": 159.09546666666668
+        },
+        {
+          "tau": 0.4,
+          "p": 0.5,
+          "validation_reward": 9.243633333333326
+        },
+        {
+          "tau": 0.4,
+          "p": 0.25,
+          "validation_reward": -150.1284
+        },
+        {
+          "tau": 0.4,
+          "p": 0.125,
+          "validation_reward": -265.23186666666663
+        },
+        {
+          "tau": 0.4,
+          "p": 0.0625,
+          "validation_reward": -328.20526666666666
+        },
+        {
+          "tau": 0.4,
+          "p": 0.03125,
+          "validation_reward": -359.59529999999967
+        },
+        {
+          "tau": 0.5,
+          "p": 1.0,
+          "validation_reward": 168.03376666666668
+        },
+        {
+          "tau": 0.5,
+          "p": 0.5,
+          "validation_reward": 7.41126666666666
+        },
+        {
+          "tau": 0.5,
+          "p": 0.25,
+          "validation_reward": -151.99269999999996
+        },
+        {
+          "tau": 0.5,
+          "p": 0.125,
+          "validation_reward": -265.99946666666665
+        },
+        {
+          "tau": 0.5,
+          "p": 0.0625,
+          "validation_reward": -329.14186666666666
+        },
+        {
+          "tau": 0.5,
+          "p": 0.03125,
+          "validation_reward": -359.9856999999996
+        },
+        {
+          "tau": 0.6,
+          "p": 1.0,
+          "validation_reward": 160.57850000000002
+        },
+        {
+          "tau": 0.6,
+          "p": 0.5,
+          "validation_reward": 0.42706666666666493
+        },
+        {
+          "tau": 0.6,
+          "p": 0.25,
+          "validation_reward": -157.26796666666664
+        },
+        {
+          "tau": 0.6,
+          "p": 0.125,
+          "validation_reward": -269.2540333333333
+        },
+        {
+          "tau": 0.6,
+          "p": 0.0625,
+          "validation_reward": -331.1222333333333
+        },
+        {
+          "tau": 0.6,
+          "p": 0.03125,
+          "validation_reward": -360.55319999999966
+        },
+        {
+          "tau": 0.7,
+          "p": 1.0,
+          "validation_reward": 136.24443333333335
+        },
+        {
+          "tau": 0.7,
+          "p": 0.5,
+          "validation_reward": -34.0389
+        },
+        {
+          "tau": 0.7,
+          "p": 0.25,
+          "validation_reward": -184.34546666666665
+        },
+        {
+          "tau": 0.7,
+          "p": 0.125,
+          "validation_reward": -281.05786666666665
+        },
+        {
+          "tau": 0.7,
+          "p": 0.0625,
+          "validation_reward": -336.9729999999999
+        },
+        {
+          "tau": 0.7,
+          "p": 0.03125,
+          "validation_reward": -362.8340666666662
+        },
+        {
+          "tau": 0.8,
+          "p": 1.0,
+          "validation_reward": 6.9073333333333355
+        },
+        {
+          "tau": 0.8,
+          "p": 0.5,
+          "validation_reward": -154.1310333333333
+        },
+        {
+          "tau": 0.8,
+          "p": 0.25,
+          "validation_reward": -253.59133333333338
+        },
+        {
+          "tau": 0.8,
+          "p": 0.125,
+          "validation_reward": -323.00566666666657
+        },
+        {
+          "tau": 0.8,
+          "p": 0.0625,
+          "validation_reward": -359.620633333333
+        },
+        {
+          "tau": 0.8,
+          "p": 0.03125,
+          "validation_reward": -374.12416666666604
+        }
+      ],
+      "tau": 0.5,
+      "p": 1.0,
+      "validation_reward": 168.03376666666668
+    },
+    "8": {
+      "n": 8,
+      "grid": [
+        {
+          "tau": 0.4,
+          "p": 1.0,
+          "validation_reward": -100.49407142857147
+        },
+        {
+          "tau": 0.4,
+          "p": 0.5,
+          "validation_reward": -189.72263809523812
+        },
+        {
+          "tau": 0.4,
+          "p": 0.25,
+          "validation_reward": -389.66844285714274
+        },
+        {
+          "tau": 0.4,
+          "p": 0.125,
+          "validation_reward": -555.2255095238095
+        },
+        {
+          "tau": 0.4,
+          "p": 0.0625,
+          "validation_reward": -662.9519476190478
+        },
+        {
+          "tau": 0.4,
+          "p": 0.03125,
+          "validation_reward": -726.4636571428571
+        },
+        {
+          "tau": 0.5,
+          "p": 1.0,
+          "validation_reward": -81.30972380952383
+        },
+        {
+          "tau": 0.5,
+          "p": 0.5,
+          "validation_reward": -188.94207619047626
+        },
+        {
+          "tau": 0.5,
+          "p": 0.25,
+          "validation_reward": -392.1212523809523
+        },
+        {
+          "tau": 0.5,
+          "p": 0.125,
+          "validation_reward": -557.7231476190476
+        },
+        {
+          "tau": 0.5,
+          "p": 0.0625,
+          "validation_reward": -663.8256190476192
+        },
+        {
+          "tau": 0.5,
+          "p": 0.03125,
+          "validation_reward": -727.1213904761902
+        },
+        {
+          "tau": 0.6,
+          "p": 1.0,
+          "validation_reward": -81.76348571428574
+        },
+        {
+          "tau": 0.6,
+          "p": 0.5,
+          "validation_reward": -192.54982380952384
+        },
+        {
+          "tau": 0.6,
+          "p": 0.25,
+          "validation_reward": -397.60482380952374
+        },
+        {
+          "tau": 0.6,
+          "p": 0.125,
+          "validation_reward": -562.5097142857143
+        },
+        {
+          "tau": 0.6,
+          "p": 0.0625,
+          "validation_reward": -666.9648285714287
+        },
+        {
+          "tau": 0.6,
+          "p": 0.03125,
+          "validation_reward": -728.5657428571425
+        },
+        {
+          "tau": 0.7,
+          "p": 1.0,
+          "validation_reward": -95.83313333333338
+        },
+        {
+          "tau": 0.7,
+          "p": 0.5,
+          "validation_reward": -235.51465238095238
+        },
+        {
+          "tau": 0.7,
+          "p": 0.25,
+          "validation_reward": -437.3134571428571
+        },
+        {
+          "tau": 0.7,
+          "p": 0.125,
+          "validation_reward": -588.3407095238094
+        },
+        {
+          "tau": 0.7,
+          "p": 0.0625,
+          "validation_reward": -681.5941333333336
+        },
+        {
+          "tau": 0.7,
+          "p": 0.03125,
+          "validation_reward": -738.1869857142855
+        },
+        {
+          "tau": 0.8,
+          "p": 1.0,
+          "validation_reward": -190.21934285714286
+        },
+        {
+          "tau": 0.8,
+          "p": 0.5,
+          "validation_reward": -388.6287428571428
+        },
+        {
+          "tau": 0.8,
+          "p": 0.25,
+          "validation_reward": -552.1433904761907
+        },
+        {
+          "tau": 0.8,
+          "p": 0.125,
+          "validation_reward": -660.8449238095238
+        },
+        {
+          "tau": 0.8,
+          "p": 0.0625,
+          "validation_reward": -722.0375571428569
+        },
+        {
+          "tau": 0.8,
+          "p": 0.03125,
+          "validation_reward": -754.6142666666661
+        }
+      ],
+      "tau": 0.5,
+      "p": 1.0,
+      "validation_reward": -81.30972380952383
+    },
+    "16": {
+      "n": 16,
+      "grid": [
+        {
+          "tau": 0.4,
+          "p": 1.0,
+          "validation_reward": -781.6679489843491
+        },
+        {
+          "tau": 0.4,
+          "p": 0.5,
+          "validation_reward": -800.0387637917638
+        },
+        {
+          "tau": 0.4,
+          "p": 0.25,
+          "validation_reward": -931.1144622433123
+        },
+        {
+          "tau": 0.4,
+          "p": 0.125,
+          "validation_reward": -1133.1293690531688
+        },
+        {
+          "tau": 0.4,
+          "p": 0.0625,
+          "validation_reward": -1302.2765669441674
+        },
+        {
+          "tau": 0.4,
+          "p": 0.03125,
+          "validation_reward": -1407.7491294483293
+        },
+        {
+          "tau": 0.5,
+          "p": 1.0,
+          "validation_reward": -756.5510140193143
+        },
+        {
+          "tau": 0.5,
+          "p": 0.5,
+          "validation_reward": -789.3131841935843
+        },
+        {
+          "tau": 0.5,
+          "p": 0.25,
+          "validation_reward": -933.0128094072595
+        },
+        {
+          "tau": 0.5,
+          "p": 0.125,
+          "validation_reward": -1136.5564906759907
+        },
+        {
+          "tau": 0.5,
+          "p": 0.0625,
+          "validation_reward": -1306.0379041847043
+        },
+        {
+          "tau": 0.5,
+          "p": 0.03125,
+          "validation_reward": -1409.714196114996
+        },
+        {
+          "tau": 0.6,
+          "p": 1.0,
+          "validation_reward": -756.8443065823068
+        },
+        {
+          "tau": 0.6,
+          "p": 0.5,
+          "validation_reward": -790.2150739482742
+        },
+        {
+          "tau": 0.6,
+          "p": 0.25,
+          "validation_reward": -937.7379752192253
+        },
+        {
+          "tau": 0.6,
+          "p": 0.125,
+          "validation_reward": -1139.8464550338554
+        },
+        {
+          "tau": 0.6,
+          "p": 0.0625,
+          "validation_reward": -1307.5501574314576
+        },
+        {
+          "tau": 0.6,
+          "p": 0.03125,
+          "validation_reward": -1411.486733977134
+        },
+        {
+          "tau": 0.7,
+          "p": 1.0,
+          "validation_reward": -762.2507891830394
+        },
+        {
+          "tau": 0.7,
+          "p": 0.5,
+          "validation_reward": -816.3093520368521
+        },
+        {
+          "tau": 0.7,
+          "p": 0.25,
+          "validation_reward": -987.929639072039
+        },
+        {
+          "tau": 0.7,
+          "p": 0.125,
+          "validation_reward": -1181.7885342768338
+        },
+        {
+          "tau": 0.7,
+          "p": 0.0625,
+          "validation_reward": -1335.5897105394604
+        },
+        {
+          "tau": 0.7,
+          "p": 0.03125,
+          "validation_reward": -1427.6959372405372
+        },
+        {
+          "tau": 0.8,
+          "p": 1.0,
+          "validation_reward": -787.2729165057165
+        },
+        {
+          "tau": 0.8,
+          "p": 0.5,
+          "validation_reward": -929.0790001887001
+        },
+        {
+          "tau": 0.8,
+          "p": 0.25,
+          "validation_reward": -1149.3747227994227
+        },
+        {
+          "tau": 0.8,
+          "p": 0.125,
+          "validation_reward": -1305.9324596292597
+        },
+        {
+          "tau": 0.8,
+          "p": 0.0625,
+          "validation_reward": -1405.3292291208793
+        },
+        {
+          "tau": 0.8,
+          "p": 0.03125,
+          "validation_reward": -1466.2656990897988
+        }
+      ],
+      "tau": 0.5,
+      "p": 1.0,
+      "validation_reward": -756.5510140193143
+    },
+    "32": {
+      "n": 32,
+      "grid": [
+        {
+          "tau": 0.4,
+          "p": 1.0,
+          "validation_reward": -2422.2137822987424
+        },
+        {
+          "tau": 0.4,
+          "p": 0.5,
+          "validation_reward": -2342.9237220139466
+        },
+        {
+          "tau": 0.4,
+          "p": 0.25,
+          "validation_reward": -2378.8047151167193
+        },
+        {
+          "tau": 0.4,
+          "p": 0.125,
+          "validation_reward": -2532.398204948314
+        },
+        {
+          "tau": 0.4,
+          "p": 0.0625,
+          "validation_reward": -2777.338894020778
+        },
+        {
+          "tau": 0.4,
+          "p": 0.03125,
+          "validation_reward": -2974.1236684137166
+        },
+        {
+          "tau": 0.5,
+          "p": 1.0,
+          "validation_reward": -2371.871729394045
+        },
+        {
+          "tau": 0.5,
+          "p": 0.5,
+          "validation_reward": -2324.938809487853
+        },
+        {
+          "tau": 0.5,
+          "p": 0.25,
+          "validation_reward": -2374.464384932845
+        },
+        {
+          "tau": 0.5,
+          "p": 0.125,
+          "validation_reward": -2537.4018121265153
+        },
+        {
+          "tau": 0.5,
+          "p": 0.0625,
+          "validation_reward": -2783.543853148991
+        },
+        {
+          "tau": 0.5,
+          "p": 0.03125,
+          "validation_reward": -2978.5792689985124
+        },
+        {
+          "tau": 0.6,
+          "p": 1.0,
+          "validation_reward": -2367.5742320785585
+        },
+        {
+          "tau": 0.6,
+          "p": 0.5,
+          "validation_reward": -2326.4246741410698
+        },
+        {
+          "tau": 0.6,
+          "p": 0.25,
+          "validation_reward": -2377.7706081284327
+        },
+        {
+          "tau": 0.6,
+          "p": 0.125,
+          "validation_reward": -2545.680430423597
+        },
+        {
+          "tau": 0.6,
+          "p": 0.0625,
+          "validation_reward": -2789.377980365414
+        },
+        {
+          "tau": 0.6,
+          "p": 0.03125,
+          "validation_reward": -2982.954020278775
+        },
+        {
+          "tau": 0.7,
+          "p": 1.0,
+          "validation_reward": -2349.0229823822133
+        },
+        {
+          "tau": 0.7,
+          "p": 0.5,
+          "validation_reward": -2334.074375847057
+        },
+        {
+          "tau": 0.7,
+          "p": 0.25,
+          "validation_reward": -2409.142717289732
+        },
+        {
+          "tau": 0.7,
+          "p": 0.125,
+          "validation_reward": -2596.023464694055
+        },
+        {
+          "tau": 0.7,
+          "p": 0.0625,
+          "validation_reward": -2833.0808478391386
+        },
+        {
+          "tau": 0.7,
+          "p": 0.03125,
+          "validation_reward": -3005.477234055569
+        },
+        {
+          "tau": 0.8,
+          "p": 1.0,
+          "validation_reward": -2322.1513408545316
+        },
+        {
+          "tau": 0.8,
+          "p": 0.5,
+          "validation_reward": -2383.1094132907174
+        },
+        {
+          "tau": 0.8,
+          "p": 0.25,
+          "validation_reward": -2546.4493403074785
+        },
+        {
+          "tau": 0.8,
+          "p": 0.125,
+          "validation_reward": -2776.534554457484
+        },
+        {
+          "tau": 0.8,
+          "p": 0.0625,
+          "validation_reward": -2977.784490492996
+        },
+        {
+          "tau": 0.8,
+          "p": 0.03125,
+          "validation_reward": -3087.8690310847237
+        }
+      ],
+      "tau": 0.8,
+      "p": 1.0,
+      "validation_reward": -2322.1513408545316
+    },
+    "64": {
+      "n": 64,
+      "grid": [
+        {
+          "tau": 0.4,
+          "p": 1.0,
+          "validation_reward": -5197.715105503083
+        },
+        {
+          "tau": 0.4,
+          "p": 0.5,
+          "validation_reward": -4934.882053182401
+        },
+        {
+          "tau": 0.4,
+          "p": 0.25,
+          "validation_reward": -4878.133510513066
+        },
+        {
+          "tau": 0.4,
+          "p": 0.125,
+          "validation_reward": -4953.851866626452
+        },
+        {
+          "tau": 0.4,
+          "p": 0.0625,
+          "validation_reward": -5146.339360340301
+        },
+        {
+          "tau": 0.4,
+          "p": 0.03125,
+          "validation_reward": -5393.301069189967
+        },
+        {
+          "tau": 0.5,
+          "p": 1.0,
+          "validation_reward": -5121.794933497111
+        },
+        {
+          "tau": 0.5,
+          "p": 0.5,
+          "validation_reward": -4890.15664872929
+        },
+        {
+          "tau": 0.5,
+          "p": 0.25,
+          "validation_reward": -4857.775923314868
+        },
+        {
+          "tau": 0.5,
+          "p": 0.125,
+          "validation_reward": -4956.085557548739
+        },
+        {
+          "tau": 0.5,
+          "p": 0.0625,
+          "validation_reward": -5157.090022521896
+        },
+        {
+          "tau": 0.5,
+          "p": 0.03125,
+          "validation_reward": -5399.889861649373
+        },
+        {
+          "tau": 0.6,
+          "p": 1.0,
+          "validation_reward": -5107.458128984892
+        },
+        {
+          "tau": 0.6,
+          "p": 0.5,
+          "validation_reward": -4883.554252751496
+        },
+        {
+          "tau": 0.6,
+          "p": 0.25,
+          "validation_reward": -4857.999898573877
+        },
+        {
+          "tau": 0.6,
+          "p": 0.125,
+          "validation_reward": -4961.180895073597
+        },
+        {
+          "tau": 0.6,
+          "p": 0.0625,
+          "validation_reward": -5166.27921233429
+        },
+        {
+          "tau": 0.6,
+          "p": 0.03125,
+          "validation_reward": -5408.460931453601
+        },
+        {
+          "tau": 0.7,
+          "p": 1.0,
+          "validation_reward": -5045.386071022994
+        },
+        {
+          "tau": 0.7,
+          "p": 0.5,
+          "validation_reward": -4865.227479800715
+        },
+        {
+          "tau": 0.7,
+          "p": 0.25,
+          "validation_reward": -4875.912358376578
+        },
+        {
+          "tau": 0.7,
+          "p": 0.125,
+          "validation_reward": -4995.747815246639
+        },
+        {
+          "tau": 0.7,
+          "p": 0.0625,
+          "validation_reward": -5217.490074689602
+        },
+        {
+          "tau": 0.7,
+          "p": 0.03125,
+          "validation_reward": -5448.579155248028
+        },
+        {
+          "tau": 0.8,
+          "p": 1.0,
+          "validation_reward": -4886.8661901918995
+        },
+        {
+          "tau": 0.8,
+          "p": 0.5,
+          "validation_reward": -4864.1913199383725
+        },
+        {
+          "tau": 0.8,
+          "p": 0.25,
+          "validation_reward": -4951.275603721942
+        },
+        {
+          "tau": 0.8,
+          "p": 0.125,
+          "validation_reward": -5143.948116928816
+        },
+        {
+          "tau": 0.8,
+          "p": 0.0625,
+          "validation_reward": -5389.426594691512
+        },
+        {
+          "tau": 0.8,
+          "p": 0.03125,
+          "validation_reward": -5571.101719138873
+        }
+      ],
+      "tau": 0.5,
+      "p": 0.25,
+      "validation_reward": -4857.775923314868
+    }
+  }
+}

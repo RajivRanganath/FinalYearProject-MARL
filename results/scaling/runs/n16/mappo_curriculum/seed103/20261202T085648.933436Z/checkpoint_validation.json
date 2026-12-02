@@ -1,0 +1,246 @@
+[
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/2304",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.8577894216894,
+    "std_team_reward": 239.69984884890636,
+    "mean_event_recall": 0.22405301337323275,
+    "mean_sample_fraction": 0.09904513888888888,
+    "action_counts": [
+      35009,
+      11071
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/16128",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -754.4383587912089,
+    "std_team_reward": 238.4467638035951,
+    "mean_event_recall": 0.22240003110147058,
+    "mean_sample_fraction": 0.09767795138888888,
+    "action_counts": [
+      35506,
+      10574
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/29952",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -754.24191973027,
+    "std_team_reward": 238.59938952222836,
+    "mean_event_recall": 0.22240314104899203,
+    "mean_sample_fraction": 0.09791666666666667,
+    "action_counts": [
+      35478,
+      10602
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/43776",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -754.4674622877122,
+    "std_team_reward": 240.76554675987654,
+    "mean_event_recall": 0.2216859961549828,
+    "mean_sample_fraction": 0.0968967013888889,
+    "action_counts": [
+      35782,
+      10298
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/57600",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -759.099489238539,
+    "std_team_reward": 238.42737114093782,
+    "mean_event_recall": 0.21621724977197884,
+    "mean_sample_fraction": 0.0919921875,
+    "action_counts": [
+      36992,
+      9088
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/71424",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -770.7240077644576,
+    "std_team_reward": 229.47312525681164,
+    "mean_event_recall": 0.2090106716349462,
+    "mean_sample_fraction": 0.08467881944444444,
+    "action_counts": [
+      38464,
+      7616
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/85248",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -763.5278789543792,
+    "std_team_reward": 234.5093270148119,
+    "mean_event_recall": 0.21085652637266566,
+    "mean_sample_fraction": 0.08641493055555556,
+    "action_counts": [
+      38366,
+      7714
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/99072",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.9578858141858,
+    "std_team_reward": 239.2507215930523,
+    "mean_event_recall": 0.21742795171519497,
+    "mean_sample_fraction": 0.09338107638888889,
+    "action_counts": [
+      36850,
+      9230
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/112896",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -755.3058877011878,
+    "std_team_reward": 240.12953275173274,
+    "mean_event_recall": 0.21764016046881413,
+    "mean_sample_fraction": 0.093359375,
+    "action_counts": [
+      36867,
+      9213
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_curriculum/seed103/20261202T085648.933436Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02_14-26-55.041024/122112",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -750.1387824064825,
+    "std_team_reward": 239.06330546773762,
+    "mean_event_recall": 0.21824136702699826,
+    "mean_sample_fraction": 0.09359809027777777,
+    "action_counts": [
+      36992,
+      9088
+    ],
+    "chooses_both_actions": true,
+    "optimizer_learning_rates": [
+      0.0003
+    ],
+    "optimizer_lr_matches_config": true
+  }
+]

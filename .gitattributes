@@ -1,1 +1,4 @@
 * text=auto eol=lf
+# Hash-locked pass-4 records written on Windows: keep bytes exactly as fingerprinted.
+results/scaling/pass4_threshold_selection.json -text
+results/scaling/final_pass4/** -text

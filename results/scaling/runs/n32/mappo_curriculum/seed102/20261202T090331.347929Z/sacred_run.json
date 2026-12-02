@@ -1,0 +1,143 @@
+{
+  "artifacts": [],
+  "command": "my_main",
+  "experiment": {
+    "base_dir": "C:\\Users\\SCL\\Downloads\\MARL_transfer\\FinalYearProject-MARL\\training\\epymarl\\src",
+    "dependencies": [
+      "numpy==2.5.2",
+      "pyyaml==6.0.4",
+      "sacred==0.8.7",
+      "torch==2.13.0"
+    ],
+    "mainfile": "main.py",
+    "name": "pymarl",
+    "repositories": [
+      {
+        "commit": "9af59b43049cc1ca4e02c8fddaf6e93436c4f935",
+        "dirty": true,
+        "url": "git@github.com:RajivRanganath/FinalYearProject-MARL.git"
+      },
+      {
+        "commit": "9af59b43049cc1ca4e02c8fddaf6e93436c4f935",
+        "dirty": true,
+        "url": "git@github.com:RajivRanganath/FinalYearProject-MARL.git"
+      },
+      {
+        "commit": "9af59b43049cc1ca4e02c8fddaf6e93436c4f935",
+        "dirty": true,
+        "url": "git@github.com:RajivRanganath/FinalYearProject-MARL.git"
+      }
+    ],
+    "sources": [
+      [
+        "main.py",
+        "_sources\\main_754e3e09e8f78daf878b90824fef8fe3.py"
+      ],
+      [
+        "run.py",
+        "_sources\\run_c13aa839938030fa364cbe066b8d6c7a.py"
+      ],
+      [
+        "utils\\logging.py",
+        "_sources\\logging_80685d67fab61f6e71e93fbe28085531.py"
+      ]
+    ]
+  },
+  "heartbeat": "2026-12-02T09:17:39.620425",
+  "host": {
+    "ENV": {},
+    "cpu": "AMD Ryzen 5 7600X 6-Core Processor",
+    "hostname": "DESKTOP-2NPEO55",
+    "os": [
+      "Windows",
+      "Windows-11-10.0.26200-SP0"
+    ],
+    "python_version": "3.12.10"
+  },
+  "meta": {
+    "command": "my_main",
+    "config_updates": {
+      "batch_size": 8,
+      "batch_size_run": 8,
+      "buffer_size": 8,
+      "entropy_coef": 0.01,
+      "env_args": {
+        "ablation": "full",
+        "map_name": "iot_coordinated_n32",
+        "mask_neighbor_signal": true,
+        "num_agents": 32,
+        "regime": "coordinated",
+        "scenario": "volatile"
+      },
+      "gamma": 0.95,
+      "hidden_dim": 64,
+      "init_agent_path": "C:\\Users\\SCL\\Downloads\\MARL_transfer\\FinalYearProject-MARL\\results\\scaling\\runs\\n16\\mappo_curriculum\\seed101\\20261202T085651.482873Z\\models\\mappo_seed101_iot_coordinated_n16_2026-12-02_14-27-02.528300\\122112",
+      "local_results_path": "C:\\Users\\SCL\\Downloads\\MARL_transfer\\FinalYearProject-MARL\\results\\scaling\\runs\\n32\\mappo_curriculum\\seed101\\20261202T090334.542146Z",
+      "lr": 0.0003,
+      "obs_agent_id": false,
+      "save_model": true,
+      "save_model_interval": 24000,
+      "seed": 101,
+      "t_max": 240000,
+      "test_interval": 24000,
+      "test_nepisode": 8,
+      "use_cuda": false
+    },
+    "named_configs": [],
+    "options": {
+      "--beat-interval": null,
+      "--capture": null,
+      "--comment": null,
+      "--debug": false,
+      "--enforce_clean": false,
+      "--file_storage": null,
+      "--force": false,
+      "--help": false,
+      "--id": null,
+      "--loglevel": null,
+      "--mongo_db": null,
+      "--name": null,
+      "--pdb": false,
+      "--print-config": false,
+      "--priority": null,
+      "--queue": false,
+      "--s3": null,
+      "--sql": null,
+      "--tiny_db": null,
+      "--unobserved": false,
+      "COMMAND": null,
+      "UPDATE": [
+        "seed=101",
+        "t_max=240000",
+        "lr=0.0003",
+        "gamma=0.95",
+        "use_cuda=False",
+        "hidden_dim=64",
+        "batch_size_run=8",
+        "batch_size=8",
+        "buffer_size=8",
+        "test_nepisode=8",
+        "entropy_coef=0.01",
+        "save_model=True",
+        "save_model_interval=24000",
+        "test_interval=24000",
+        "env_args.scenario=volatile",
+        "env_args.regime=coordinated",
+        "env_args.ablation=full",
+        "env_args.mask_neighbor_signal=True",
+        "env_args.map_name=iot_coordinated_n32",
+        "obs_agent_id=False",
+        "local_results_path=C:\\Users\\SCL\\Downloads\\MARL_transfer\\FinalYearProject-MARL\\results\\scaling\\runs\\n32\\mappo_curriculum\\seed101\\20261202T090334.542146Z",
+        "env_args.num_agents=32",
+        "init_agent_path=C:\\Users\\SCL\\Downloads\\MARL_transfer\\FinalYearProject-MARL\\results\\scaling\\runs\\n16\\mappo_curriculum\\seed101\\20261202T085651.482873Z\\models\\mappo_seed101_iot_coordinated_n16_2026-12-02_14-27-02.528300\\122112"
+      ],
+      "help": false,
+      "with": true
+    }
+  },
+  "resources": [],
+  "result": null,
+  "start_time": "2026-12-02T09:03:47.801742",
+  "status": "COMPLETED",
+  "stop_time": "2026-12-02T09:17:39.132511"
+}

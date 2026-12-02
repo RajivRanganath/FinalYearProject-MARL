@@ -1,0 +1,36 @@
+﻿14:21 start threshold_selection
+14:21 start qmix_n64_s104
+14:21 start qmix_n64_s105
+14:21 start qmix_n32_s104
+14:21 start qmix_n32_s105
+14:21 start mappo_curriculum_n8_s10114:21 start mappo_curriculum_n8_s10214:21 start mappo_curriculum_n8_s103
+
+
+14:26 end mappo_curriculum_n8_s102 rc=0
+14:26 end mappo_curriculum_n8_s103 rc=0
+14:26 start mappo_curriculum_n16_s102
+14:26 start mappo_curriculum_n16_s103
+14:26 end mappo_curriculum_n8_s101 rc=0
+14:26 start mappo_curriculum_n16_s101
+14:30 end threshold_selection rc=0
+14:30 start qmix_n16_s104
+14:33 end mappo_curriculum_n16_s103 rc=0
+14:33 start mappo_curriculum_n32_s103
+14:33 end mappo_curriculum_n16_s102 rc=0
+14:33 start mappo_curriculum_n32_s102
+14:33 end mappo_curriculum_n16_s101 rc=0
+14:33 start mappo_curriculum_n32_s101
+14:50 end mappo_curriculum_n32_s103 rc=0
+14:50 start qmix_n16_s105
+14:51 end mappo_curriculum_n32_s102 rc=0
+14:51 end mappo_curriculum_n32_s101 rc=0
+15:09 end qmix_n16_s104 rc=0
+15:22 end qmix_n16_s105 rc=0
+15:24 end qmix_n32_s105 rc=0
+15:24 end qmix_n32_s104 rc=0
+16:04 end qmix_n64_s104 rc=0
+16:04 end qmix_n64_s105 rc=0
+16:04 training done rcs=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+16:04 start eval
+16:10 end eval rc=0
+16:10 eval rc=0

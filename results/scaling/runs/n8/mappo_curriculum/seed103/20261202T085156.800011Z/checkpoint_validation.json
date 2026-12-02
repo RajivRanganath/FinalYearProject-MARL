@@ -1,0 +1,246 @@
+[
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/2304",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -81.75380952380955,
+    "std_team_reward": 21.959924770130726,
+    "mean_event_recall": 0.3916377145539019,
+    "mean_sample_fraction": 0.14561631944444445,
+    "action_counts": [
+      17537,
+      5503
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/16128",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -82.23170952380954,
+    "std_team_reward": 21.733036667301874,
+    "mean_event_recall": 0.3913444594219371,
+    "mean_sample_fraction": 0.14583333333333331,
+    "action_counts": [
+      17529,
+      5511
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/29952",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -81.20623809523812,
+    "std_team_reward": 22.45438382569617,
+    "mean_event_recall": 0.391450311348435,
+    "mean_sample_fraction": 0.14427083333333335,
+    "action_counts": [
+      17597,
+      5443
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/43776",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -82.12847142857144,
+    "std_team_reward": 22.314987624441727,
+    "mean_event_recall": 0.39083522156859,
+    "mean_sample_fraction": 0.1445746527777778,
+    "action_counts": [
+      17586,
+      5454
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/57600",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -82.67477142857146,
+    "std_team_reward": 21.87246852275278,
+    "mean_event_recall": 0.39039323900813266,
+    "mean_sample_fraction": 0.144140625,
+    "action_counts": [
+      17615,
+      5425
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/71424",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -82.66800476190478,
+    "std_team_reward": 22.62575717925743,
+    "mean_event_recall": 0.39083522156859,
+    "mean_sample_fraction": 0.14500868055555555,
+    "action_counts": [
+      17565,
+      5475
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/85248",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -81.35427619047621,
+    "std_team_reward": 22.38043033914183,
+    "mean_event_recall": 0.391858953491955,
+    "mean_sample_fraction": 0.1454861111111111,
+    "action_counts": [
+      17546,
+      5494
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/99072",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -81.06843809523812,
+    "std_team_reward": 20.92100884759646,
+    "mean_event_recall": 0.3913964195817859,
+    "mean_sample_fraction": 0.14448784722222224,
+    "action_counts": [
+      17589,
+      5451
+    ],
+    "chooses_both_actions": true,
+    "optimizer_learning_rates": [
+      0.0003
+    ],
+    "optimizer_lr_matches_config": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/112896",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -81.24340476190477,
+    "std_team_reward": 21.05949770575428,
+    "mean_event_recall": 0.3911751806437328,
+    "mean_sample_fraction": 0.1443142361111111,
+    "action_counts": [
+      17607,
+      5433
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n8/mappo_curriculum/seed103/20261202T085156.800011Z/models/mappo_seed103_iot_coordinated_n8_2026-12-02_14-22-05.693991/122112",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -81.86627142857145,
+    "std_team_reward": 21.961423887468097,
+    "mean_event_recall": 0.39078451439940803,
+    "mean_sample_fraction": 0.14422743055555556,
+    "action_counts": [
+      17613,
+      5427
+    ],
+    "chooses_both_actions": true
+  }
+]

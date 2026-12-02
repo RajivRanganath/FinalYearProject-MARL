@@ -1,0 +1,37 @@
+{
+  "study": "Phase 2 scaling study, pass 4",
+  "written_utc": "2026-12-02T08:50:20.295085+00:00",
+  "written_before": "any pass-4 training, threshold tuning, or use of final seeds 76001-76030",
+  "question": "Does QMIX still beat the threshold rule when the rule is tuned per network size on validation seeds, with 5 training seeds instead of 3; and does curriculum training (N=4 -> 8 -> 16 -> 32) stop MAPPO collapsing at N=32?",
+  "environment": "coordinated regime, volatile scenario, fixed 2-packet channel, ring topology, reward and physics unchanged (environment/scaled_env.py as fingerprinted in the lock)",
+  "new_training": {
+    "qmix": {"cells": ["n16", "n32", "n64"], "seeds": [104, 105], "t_max": 180000,
+             "note": "same profile and command as seeds 101-103; evaluated as a 5-seed ensemble mean"},
+    "mappo_curriculum": {"seeds": [101, 102, 103],
+                         "stages": [{"n": 8, "t_max": 120000}, {"n": 16, "t_max": 120000}, {"n": 32, "t_max": 240000}],
+                         "init": "stage N=8 starts from the validation-selected pass-1 MAPPO checkpoint at N=4 (same seed); each later stage from the previous stage's validation-selected checkpoint; actor weights only, fresh critic",
+                         "settings": "tuned PPO: 8 rollouts per update, entropy_coef 0.01 (as pass-3 mappo_tuned)"}
+  },
+  "tuned_threshold": {
+    "definition": "sample iff event proxy >= tau and the action mask allows sampling, then keep the sample with probability p (independent per agent and step, RNG seeded by the environment seed)",
+    "grid": {"tau": [0.4, 0.5, 0.6, 0.7, 0.8], "p": [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125]},
+    "selection": "per N in 4, 8, 16, 32, 64: maximum mean team reward over validation seeds 201-210 (the seeds used for QMIX checkpoint selection); ties go to the earlier grid entry (tau ascending, then p descending); written once to pass4_threshold_selection.json before the final seeds are opened"
+  },
+  "final_seeds": "76001-76030, opened once under FinalSplitLock",
+  "primary_comparisons": [
+    {"cell": "n16", "first": "qmix", "second": "tuned_threshold"},
+    {"cell": "n32", "first": "qmix", "second": "tuned_threshold"},
+    {"cell": "n64", "first": "qmix", "second": "tuned_threshold"},
+    {"cell": "n32", "first": "mappo_curriculum", "second": "mappo_tuned"},
+    {"cell": "n32", "first": "mappo_curriculum", "second": "tuned_threshold"}
+  ],
+  "qmix_in_primary": "mean over 5 replicas (training seeds 101-105) per environment seed",
+  "decision_rule": "paired t-test on per-seed team-reward differences; win iff 95% CI lower bound > 0 and Holm-adjusted p <= 0.05, Holm over the 5 comparisons",
+  "descriptive_only": "every other row: threshold, tuned_threshold, battery/greedy/slotted baselines, qmix at n4/n8 (3 seeds), mappo_curriculum at n8/n16, mappo_tuned at n16",
+  "known_limitations_declared_in_advance": [
+    "Simulation only; no real traces or hardware.",
+    "The tuned threshold searches 30 settings; QMIX searches only its checkpoints. Both use the same validation seeds.",
+    "Curriculum MAPPO receives more total environment steps (480k, plus its N=4 pretraining) than pass-3 mappo_tuned (360k).",
+    "Graph/communication agents are not included."
+  ]
+}

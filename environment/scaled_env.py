@@ -23,11 +23,17 @@ class ScaledIoTSensorEnv(IoTSensorEnv):
         regime: str = "independent",
         seed: Any = None,
         num_agents: int = shared_config.NUM_AGENTS,
+        channel_capacity: Any = None,
         **kwargs: Any,
     ):
         super().__init__(scenario=scenario, regime=regime, seed=seed, **kwargs)
-        if num_agents == shared_config.NUM_AGENTS:
-            return
+        if num_agents != shared_config.NUM_AGENTS:
+            self._resize(num_agents, scenario, regime, seed, kwargs)
+        if channel_capacity is not None:
+            # Pass 3 control: regime_cfg is a per-instance copy, so this never touches shared_config.
+            self.underlying_env.regime_cfg["channel_capacity"] = int(channel_capacity)
+
+    def _resize(self, num_agents: int, scenario: str, regime: str, seed: Any, kwargs: dict) -> None:
         kwargs.pop("render_mode", None)
         self.possible_agents = [f"agent_{i}" for i in range(num_agents)]
         self.agents = self.possible_agents[:]

@@ -1,0 +1,270 @@
+[
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/2304",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.8999999999942,
+    "std_team_reward": 410.61246936740815,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 0.0,
+    "action_counts": [
+      46080,
+      0
+    ],
+    "chooses_both_actions": false
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/39168",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.8999999999942,
+    "std_team_reward": 410.61246936740815,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 0.0,
+    "action_counts": [
+      46080,
+      0
+    ],
+    "chooses_both_actions": false
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/76032",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.8999999999942,
+    "std_team_reward": 410.61246936740815,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 0.0,
+    "action_counts": [
+      46080,
+      0
+    ],
+    "chooses_both_actions": false
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/112896",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.8999999999942,
+    "std_team_reward": 410.61246936740815,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 0.0,
+    "action_counts": [
+      46080,
+      0
+    ],
+    "chooses_both_actions": false
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/149760",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.8999999999942,
+    "std_team_reward": 410.61246936740815,
+    "mean_event_recall": 0.0,
+    "mean_sample_fraction": 0.0,
+    "action_counts": [
+      46080,
+      0
+    ],
+    "chooses_both_actions": false
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/186624",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1524.0249999999942,
+    "std_team_reward": 410.7572081263803,
+    "mean_event_recall": 0.00024051678723692127,
+    "mean_sample_fraction": 0.00010850694444444445,
+    "action_counts": [
+      46075,
+      5
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/223488",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -1287.9803065712063,
+    "std_team_reward": 289.32376804948944,
+    "mean_event_recall": 0.05966190348510775,
+    "mean_sample_fraction": 0.016970486111111113,
+    "action_counts": [
+      45169,
+      911
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/260352",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -798.4089142024643,
+    "std_team_reward": 221.7531938288784,
+    "mean_event_recall": 0.19452720834732623,
+    "mean_sample_fraction": 0.06846788194444443,
+    "action_counts": [
+      40636,
+      5444
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/297216",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -869.3003343101345,
+    "std_team_reward": 237.03309794128998,
+    "mean_event_recall": 0.16833713801690145,
+    "mean_sample_fraction": 0.058615451388888885,
+    "action_counts": [
+      42433,
+      3647
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/334080",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -899.8633829559333,
+    "std_team_reward": 234.0101145734929,
+    "mean_event_recall": 0.16178052187104625,
+    "mean_sample_fraction": 0.05286458333333334,
+    "action_counts": [
+      42528,
+      3552
+    ],
+    "chooses_both_actions": true
+  },
+  {
+    "checkpoint": "results/scaling/runs/n16/mappo_tuned/seed103/20261201T215916.227395Z/models/mappo_seed103_iot_coordinated_n16_2026-12-02 03:29:19.472478/361728",
+    "validation_seeds": [
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "mean_team_reward": -774.8764646742147,
+    "std_team_reward": 230.64710701312387,
+    "mean_event_recall": 0.20845433374417835,
+    "mean_sample_fraction": 0.0830078125,
+    "action_counts": [
+      38413,
+      7667
+    ],
+    "chooses_both_actions": true,
+    "optimizer_learning_rates": [
+      0.0003
+    ],
+    "optimizer_lr_matches_config": true
+  }
+]

@@ -6,6 +6,7 @@ env_args:
   ablation: "full"
   mask_neighbor_signal: False
   num_agents: 4
+  channel_capacity: null
   map_name: "iot_sensor"
 
 test_greedy: True

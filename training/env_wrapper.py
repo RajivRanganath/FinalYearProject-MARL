@@ -40,7 +40,8 @@ class IoTSensorEnvWrapper(MultiAgentEnv):
         
         self.n_agents = int(kwargs.get("num_agents", shared_config.NUM_AGENTS))
         self.env = ScaledIoTSensorEnv(
-            scenario=scenario, regime=regime, ablation=ablation, seed=seed, num_agents=self.n_agents
+            scenario=scenario, regime=regime, ablation=ablation, seed=seed, num_agents=self.n_agents,
+            channel_capacity=kwargs.get("channel_capacity"),
         )
         self.scenario = scenario
         self.regime = regime

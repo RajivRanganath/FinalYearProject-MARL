@@ -6,6 +6,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -56,13 +57,15 @@ def _evaluate_checkpoint(
     include_agent_id: bool = True,
     mask_neighbor_signal: bool = False,
     num_agents: int = shared_config.NUM_AGENTS,
+    channel_capacity: Optional[int] = None,
 ) -> Dict[str, Any]:
     policy = TorchCheckpointPolicy(checkpoint, include_agent_id=include_agent_id)
     returns, recalls, sample_fractions = [], [], []
     action_counts = np.zeros(2, dtype=int)
     for seed in seeds:
         env = ScaledIoTSensorEnv(
-            scenario=scenario, regime=regime, ablation=ablation, seed=seed, num_agents=num_agents
+            scenario=scenario, regime=regime, ablation=ablation, seed=seed, num_agents=num_agents,
+            channel_capacity=channel_capacity,
         )
         obs, infos = env.reset(seed=seed)
         reset_policy(policy, env.possible_agents)
@@ -200,9 +203,18 @@ TRAINING_SOURCE_FILES = (
     "training/epymarl/src/learners/ppo_learner.py",
     "training/epymarl/src/runners/parallel_runner.py",
     "training/env_wrapper.py",
+    "training/epymarl/src/learners/qtran_learner.py",
+    "training/epymarl/src/modules/mixers/qtran.py",
 )
 SCALING_ROOT = ROOT_DIR / "results" / "scaling"
-ALGORITHMS = ("iql", "vdn", "qmix", "mappo", "ippo")
+ALGORITHMS = ("iql", "vdn", "qmix", "qtran", "mappo", "ippo")
+# Scaling pass 3 variants. "mf": mean-field input, i.e. the lagged neighbour
+# sampling rate (mean neighbour action) is left unmasked. "tuned": PPO with 8
+# rollouts per update and 10x the default entropy bonus.
+VARIANTS = ("mf", "tuned", "curriculum")
+# Pass 4 "curriculum": tuned PPO settings, actor warm-started (--init-agent) from the
+# validation-selected checkpoint trained at the next-smaller N.
+PPO_TUNED = {"tuned", "curriculum"}
 ON_POLICY = {"mappo", "ippo"}
 # ponytail: PPO uses EPyMARL defaults except these; 4 parallel envs per run so
 # the rollout batch is fresh on-policy data and 4-6 runs fit on a 10-core host.
@@ -271,6 +283,9 @@ def run_training_experiment(
     resume_profile: Optional[str] = None,
     sanity_report: Optional[Dict[str, Any]] = None,
     num_agents: Optional[int] = None,
+    channel_capacity: Optional[int] = None,
+    variant: Optional[str] = None,
+    init_agent: Optional[str] = None,
 ) -> Dict[str, Any]:
     """``num_agents`` set => Phase 2 scaling study, isolated under results/scaling."""
     if algorithm not in ALGORITHMS:
@@ -278,11 +293,25 @@ def run_training_experiment(
     if algorithm in ON_POLICY and num_agents is None:
         raise ValueError("Actor-critic algorithms are only wired into the scaling study (--n-agents)")
     scaling = num_agents is not None
+    if (channel_capacity is not None or variant is not None) and not scaling:
+        raise ValueError("--channel-capacity and --variant are scaling-study options (--n-agents)")
+    if variant in PPO_TUNED and algorithm not in ON_POLICY:
+        raise ValueError(f"The '{variant}' variant is PPO-only")
+    if (variant == "curriculum") != (init_agent is not None):
+        raise ValueError("--init-agent goes with --variant curriculum, and only with it")
+    if init_agent is not None and not (Path(init_agent) / "agent.th").is_file():
+        raise ValueError(f"No agent.th in {init_agent}")
+    if variant == "mf" and algorithm in ON_POLICY:
+        raise ValueError("The 'mf' variant is for value-based learners")
     n_agents = num_agents if scaling else shared_config.NUM_AGENTS
+    run_name = f"{algorithm}_{variant}" if variant else algorithm
+    cell = f"n{n_agents}" + (f"c{channel_capacity}" if channel_capacity is not None else "")
     settings = get_training_profile(profile)
     effective_lr = settings.learning_rate if lr is None else lr
     include_agent_id = settings.include_agent_id and ablation != "no_agent_id"
     mask_neighbor_signal = settings.mask_neighbor_signal or ablation == "no_neighbor_signal"
+    if variant == "mf":
+        mask_neighbor_signal = False
     resume_root: Optional[Path] = None
     resume_step: Optional[int] = None
     gate = _sanity_gate(scenario, regime, sanity_report)
@@ -313,11 +342,11 @@ def run_training_experiment(
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     experiment_root = "experiments" if profile == "baseline" else "upgrade_experiments"
     if scaling:
-        run_dir = SCALING_ROOT / "runs" / f"n{n_agents}" / algorithm / f"seed{seed}" / run_id
+        run_dir = SCALING_ROOT / "runs" / cell / run_name / f"seed{seed}" / run_id
     else:
         run_dir = ROOT_DIR / "results" / experiment_root / regime / algorithm / f"seed{seed}" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
-    map_name = f"iot_{regime}_n{n_agents}" if scaling else f"iot_{regime}"
+    map_name = f"iot_{regime}_{cell}" if scaling else f"iot_{regime}"
     sacred_root = EPYMARL_SRC.parent / "results" / "sacred" / algorithm / map_name
     sacred_before = set(path.parent for path in sacred_root.glob("*/run.json")) if sacred_root.exists() else set()
 
@@ -330,11 +359,13 @@ def run_training_experiment(
         int(t_max * settings.epsilon_anneal_fraction),
     )
     if algorithm in ON_POLICY:
+        rollouts = 2 * PPO_ROLLOUTS if variant in PPO_TUNED else PPO_ROLLOUTS
         learner_args = [
-            f"batch_size_run={PPO_ROLLOUTS}",
-            f"batch_size={PPO_ROLLOUTS}",
-            f"buffer_size={PPO_ROLLOUTS}",
-            f"test_nepisode={PPO_ROLLOUTS}",
+            f"batch_size_run={rollouts}",
+            f"batch_size={rollouts}",
+            f"buffer_size={rollouts}",
+            f"test_nepisode={rollouts}",
+            *(["entropy_coef=0.01"] if variant in PPO_TUNED else []),
         ]
     else:
         learner_args = [
@@ -355,7 +386,8 @@ def run_training_experiment(
         f"t_max={t_max}",
         f"lr={effective_lr}",
         f"gamma={settings.gamma}",
-        "use_cuda=False",
+        # MARL_USE_CUDA=1 trains on the GPU (ROCm builds report AMD GPUs as cuda); default CPU.
+        f"use_cuda={os.environ.get('MARL_USE_CUDA') == '1'}",
         f"hidden_dim={settings.hidden_dim}",
         *learner_args,
         "save_model=True",
@@ -371,6 +403,10 @@ def run_training_experiment(
     ]
     if scaling:
         cmd.append(f"env_args.num_agents={n_agents}")
+    if channel_capacity is not None:
+        cmd.append(f"env_args.channel_capacity={channel_capacity}")
+    if init_agent is not None:
+        cmd.append(f"init_agent_path={Path(init_agent).resolve()}")
     if resume_root is not None:
         cmd.extend([f"checkpoint_path={resume_root}", f"load_step={resume_step}"])
     config_snapshot = {
@@ -378,6 +414,9 @@ def run_training_experiment(
         "seed": seed,
         "t_max": t_max,
         "num_agents": n_agents,
+        "channel_capacity": channel_capacity,
+        "variant": variant,
+        "init_agent": _portable_path(Path(init_agent)) if init_agent else None,
         "study": "scaling" if scaling else None,
         "profile": profile,
         "training_profile": settings.to_dict(),
@@ -486,6 +525,7 @@ def run_training_experiment(
             include_agent_id=include_agent_id,
             mask_neighbor_signal=mask_neighbor_signal,
             num_agents=n_agents,
+            channel_capacity=channel_capacity,
         )
         for path in checkpoints
     ]
@@ -525,12 +565,12 @@ def run_training_experiment(
     # Ablations are first-class retrained policies.  Keep them outside the
     # canonical model directory so a study can never overwrite the full model.
     exported_dir = (
-        SCALING_ROOT / "models" / f"n{n_agents}"
+        SCALING_ROOT / "models" / cell
         if scaling
         else _export_directory(profile, scenario, regime, ablation)
     )
     exported_dir.mkdir(parents=True, exist_ok=True)
-    onnx_path = exported_dir / f"{algorithm}_seed{seed}.onnx"
+    onnx_path = exported_dir / f"{run_name}_seed{seed}.onnx"
     export_metadata = export_agent_to_onnx(selected["checkpoint"], str(onnx_path))
     export_record = {
         **export_metadata,
@@ -570,6 +610,9 @@ def train_suite(
     resume_profile: Optional[str] = None,
     lr: Optional[float] = None,
     num_agents: Optional[int] = None,
+    channel_capacity: Optional[int] = None,
+    variant: Optional[str] = None,
+    init_agent: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     reports = {regime: _sanity_gate(scenario, regime) for regime in regimes}
     summaries: List[Dict[str, Any]] = []
@@ -588,6 +631,9 @@ def train_suite(
                     lr=lr,
                     sanity_report=reports[regime],
                     num_agents=num_agents,
+                    channel_capacity=channel_capacity,
+                    variant=variant,
+                    init_agent=init_agent,
                 )
                 summaries.append(summary)
                 # Persist each terminal result immediately.  A later failure or
@@ -662,6 +708,9 @@ def main() -> None:
         "--n-agents", type=int,
         help="Phase 2 scaling study: train with this many agents under results/scaling",
     )
+    parser.add_argument("--channel-capacity", type=int, help="Scaling study: override the shared-channel size")
+    parser.add_argument("--variant", choices=VARIANTS, help="Scaling study: see VARIANTS in train_all.py")
+    parser.add_argument("--init-agent", help="Curriculum: checkpoint dir whose agent.th initialises the actor")
     args = parser.parse_args()
     algorithms = ["iql", "vdn", "qmix"] if args.alg == "all" else [args.alg]
     seeds = [args.seed] if args.seed is not None else [int(value) for value in args.seeds.split(",")]
@@ -678,6 +727,9 @@ def main() -> None:
         resume_profile=args.resume_profile,
         lr=args.lr,
         num_agents=args.n_agents,
+        channel_capacity=args.channel_capacity,
+        variant=args.variant,
+        init_agent=args.init_agent,
     )
     failed = [item for item in summaries if item["status"] != "SUCCESS"]
     if failed:

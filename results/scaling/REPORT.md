@@ -125,6 +125,127 @@ Only the N=32 rows are preregistered primary comparisons; N=4-16 re-score pass-1
 **For the paper:** the claim is "cooperative MARL overtakes the strongest local rule once channel scarcity is high enough (capacity/N <= 1/16 here)", supported by one preregistered win at N=32 and a monotonic trend replicated on two independent seed sets. Limits: one scenario, one topology, three training seeds, simulation only.
 
 
+## Pass 3 (final seeds 75001-75030, opened once)
+
+**Question (preregistered 2026-12-01T17:34 UTC, before pass-3 training):** Is QMIX's N=32 win caused by channel scarcity; does it depend on the QMIX mixer (vs VDN, IQL, QTRAN); does it extend to N=64; does a mean-field neighbour input help; can tuned MAPPO avoid collapse at N>=16; and can a Q-gap-gated threshold/QMIX hybrid beat the threshold at N=4?
+
+### Preregistered comparisons (Holm over 11)
+
+- **qmix vs threshold (n32c16):** not a win (-203.8, CI [-228.5, -179.0], p_holm 1.3e-15, 0/30 seeds)
+- **qmix-threshold @ n32 (capacity 2) vs qmix-threshold @ n32c16 (interaction):** **win** (+254.3, CI [220.6, 288.0], p_holm 1.2e-14, 30/30 seeds)
+- **vdn vs threshold (n32):** **win** (+18.7, CI [7.5, 29.8], p_holm 0.0057, 21/30 seeds)
+- **iql vs threshold (n32):** not a win (-783.7, CI [-820.9, -746.5], p_holm 7.8e-27, 0/30 seeds)
+- **qtran vs threshold (n32):** **win** (+29.3, CI [17.3, 41.3], p_holm 0.0001, 24/30 seeds)
+- **qmix vs vdn (n32):** **win** (+31.9, CI [25.7, 38.1], p_holm 9.5e-11, 29/30 seeds)
+- **qmix vs threshold (n64):** **win** (+114.4, CI [92.7, 136.0], p_holm 6.4e-11, 28/30 seeds)
+- **qmix_mf vs qmix (n32):** not a win (-3.6, CI [-8.1, 0.9], p_holm 0.12, 12/30 seeds)
+- **mappo_tuned vs threshold (n32):** not a win (-745.2, CI [-779.0, -711.4], p_holm 2.3e-27, 0/30 seeds)
+- **mappo_tuned vs mappo (n16):** **win** (+401.4, CI [365.2, 437.5], p_holm 4.5e-19, 30/30 seeds)
+- **hybrid vs threshold (n4):** not a win (+2.0, CI [-0.1, 4.0], p_holm 0.12, 17/30 seeds)
+
+Interaction row: QMIX's gain over the threshold at capacity 2 minus its gain at capacity 16 (both N=32). The capacity-16 loss shows the N=32 win comes from channel scarcity, not from size alone.
+
+### All policies (means over 30 final seeds)
+
+| cell | policy | reward | recall | energy | channel_blocks |
+|---|---|---|---|---|---|
+| n16 | battery_threshold | -687.5 | 0.229 | 1.468 | 606.467 |
+| n16 | greedy | -1470.922 | 0.125 | 1.849 | 4018.067 |
+| n16 | hybrid | -673.687 | 0.222 | 1.361 | 367.578 |
+| n16 | mappo | -1118.312 | 0.094 | 0.547 | 104.189 |
+| n16 | mappo_tuned | -716.948 | 0.214 | 1.236 | 374.611 |
+| n16 | qmix | -673.687 | 0.222 | 1.361 | 367.578 |
+| n16 | slotted_threshold | -1049.72 | 0.103 | 0.455 | 0.0 |
+| n16 | threshold | -684.213 | 0.23 | 1.454 | 599.533 |
+| n32 | battery_threshold | -2194.241 | 0.119 | 0.925 | 1811.267 |
+| n32 | greedy | -3346.61 | 0.062 | 0.949 | 8640.0 |
+| n32 | hybrid | -2110.57 | 0.115 | 0.856 | 898.944 |
+| n32 | iql | -2944.798 | 0.004 | 0.087 | 45.711 |
+| n32 | mappo | -2954.95 | 0.002 | 0.057 | 7.122 |
+| n32 | mappo_tuned | -2906.302 | 0.009 | 0.12 | 27.822 |
+| n32 | qmix | -2110.569 | 0.115 | 0.856 | 898.933 |
+| n32 | qmix_mf | -2114.161 | 0.113 | 0.811 | 844.1 |
+| n32 | qtran | -2131.788 | 0.107 | 0.749 | 492.4 |
+| n32 | slotted_threshold | -2552.009 | 0.052 | 0.258 | 0.0 |
+| n32 | threshold | -2161.108 | 0.123 | 0.904 | 1607.067 |
+| n32 | vdn | -2142.447 | 0.113 | 0.784 | 795.333 |
+| n32c16 | battery_threshold | 802.643 | 0.639 | 2.749 | 159.8 |
+| n32c16 | greedy | -2390.474 | 0.331 | 4.744 | 2392.3 |
+| n32c16 | qmix | 672.831 | 0.627 | 3.094 | 182.011 |
+| n32c16 | threshold | 876.585 | 0.652 | 2.8 | 164.367 |
+| n4 | battery_threshold | 157.381 | 0.597 | 2.706 | 36.4 |
+| n4 | greedy | -171.598 | 0.349 | 4.827 | 350.7 |
+| n4 | hybrid | 168.996 | 0.612 | 2.802 | 39.644 |
+| n4 | qmix | 127.9 | 0.574 | 3.227 | 45.622 |
+| n4 | slotted_threshold | 20.696 | 0.421 | 1.791 | 0.0 |
+| n4 | threshold | 167.034 | 0.608 | 2.754 | 37.433 |
+| n64 | battery_threshold | -5872.339 | 0.051 | 0.499 | 8205.9 |
+| n64 | greedy | -7186.532 | 0.032 | 0.499 | 17856.0 |
+| n64 | qmix | -5125.317 | 0.046 | 0.366 | 957.667 |
+| n64 | qmix_from_n32 | -5149.752 | 0.058 | 0.491 | 2693.422 |
+| n64 | slotted_threshold | -5512.037 | 0.026 | 0.154 | 0.0 |
+| n64 | threshold | -5239.671 | 0.063 | 0.498 | 3717.667 |
+| n8 | battery_threshold | -73.848 | 0.395 | 2.106 | 197.633 |
+| n8 | greedy | -599.273 | 0.225 | 3.324 | 1464.867 |
+| n8 | hybrid | -71.489 | 0.397 | 2.11 | 202.6 |
+| n8 | qmix | -74.608 | 0.394 | 2.103 | 196.622 |
+| n8 | slotted_threshold | -367.593 | 0.207 | 0.899 | 0.0 |
+| n8 | threshold | -71.489 | 0.397 | 2.11 | 202.6 |
+
+## Pass 4 (final seeds 76001-76030, opened once)
+
+**Question (preregistered 2026-12-02T08:50 UTC, before pass-4 training):** Does QMIX still beat the threshold rule when the rule is tuned per network size on validation seeds, with 5 training seeds instead of 3; and does curriculum training (N=4 -> 8 -> 16 -> 32) stop MAPPO collapsing at N=32?
+
+### Preregistered comparisons (Holm over 5)
+
+- **qmix vs tuned_threshold (n16):** **win** (+19.0, CI [13.8, 24.2], p_holm 8.2e-08, 28/30 seeds)
+- **qmix vs tuned_threshold (n32):** not a win (+2.7, CI [-8.4, 13.8], p_holm 0.62, 16/30 seeds)
+- **qmix vs tuned_threshold (n64):** not a win (-102.0, CI [-114.9, -89.1], p_holm 2e-15, 0/30 seeds)
+- **mappo_curriculum vs mappo_tuned (n32):** **win** (+776.2, CI [746.9, 805.6], p_holm 5.6e-30, 30/30 seeds)
+- **mappo_curriculum vs tuned_threshold (n32):** not a win (+7.1, CI [-2.8, 17.1], p_holm 0.31, 21/30 seeds)
+
+The tuned threshold keeps each sample with probability p after the proxy test; validation picked tau 0.5, p 1 at N=4-16, tau 0.8, p 1 at N=32 and tau 0.5, p 0.25 at N=64. QMIX is the 5-seed mean. Against this rule QMIX's scaling advantage disappears: its gain over the default rule is largely collision avoidance that random backoff also achieves. Curriculum MAPPO no longer collapses at N=32.
+
+### All policies (means over 30 final seeds)
+
+| cell | policy | reward | recall | energy | channel_blocks |
+|---|---|---|---|---|---|
+| n16 | battery_threshold | -771.501 | 0.221 | 1.469 | 658.2 |
+| n16 | greedy | -1551.918 | 0.123 | 1.849 | 4020.667 |
+| n16 | mappo_curriculum | -759.481 | 0.22 | 1.407 | 531.222 |
+| n16 | mappo_tuned | -787.361 | 0.209 | 1.248 | 393.289 |
+| n16 | qmix | -750.767 | 0.216 | 1.371 | 390.72 |
+| n16 | slotted_threshold | -1127.515 | 0.104 | 0.481 | 0.0 |
+| n16 | threshold | -768.037 | 0.222 | 1.456 | 648.667 |
+| n16 | tuned_threshold | -769.775 | 0.222 | 1.474 | 670.867 |
+| n32 | battery_threshold | -2058.438 | 0.119 | 0.926 | 1731.133 |
+| n32 | greedy | -3209.403 | 0.063 | 0.949 | 8640.0 |
+| n32 | mappo_curriculum | -1980.475 | 0.12 | 0.851 | 930.078 |
+| n32 | mappo_tuned | -2756.686 | 0.009 | 0.114 | 18.722 |
+| n32 | qmix | -1984.921 | 0.117 | 0.863 | 933.207 |
+| n32 | slotted_threshold | -2424.115 | 0.051 | 0.248 | 0.0 |
+| n32 | threshold | -2018.632 | 0.124 | 0.905 | 1523.767 |
+| n32 | tuned_threshold | -1987.603 | 0.113 | 0.752 | 612.267 |
+| n4 | battery_threshold | 157.579 | 0.59 | 2.734 | 37.633 |
+| n4 | greedy | -198.933 | 0.32 | 4.85 | 354.067 |
+| n4 | qmix | 124.664 | 0.564 | 3.26 | 45.244 |
+| n4 | slotted_threshold | 17.19 | 0.417 | 1.805 | 0.0 |
+| n4 | threshold | 169.953 | 0.604 | 2.782 | 38.6 |
+| n4 | tuned_threshold | 172.22 | 0.607 | 2.827 | 40.1 |
+| n64 | battery_threshold | -5283.162 | 0.054 | 0.499 | 7950.9 |
+| n64 | greedy | -6620.875 | 0.031 | 0.499 | 17856.0 |
+| n64 | qmix | -4542.438 | 0.048 | 0.37 | 969.713 |
+| n64 | slotted_threshold | -4939.926 | 0.026 | 0.146 | 0.0 |
+| n64 | threshold | -4647.862 | 0.066 | 0.498 | 3403.8 |
+| n64 | tuned_threshold | -4440.445 | 0.058 | 0.399 | 578.433 |
+| n8 | battery_threshold | -69.647 | 0.397 | 2.12 | 206.667 |
+| n8 | greedy | -593.561 | 0.233 | 3.339 | 1473.367 |
+| n8 | mappo_curriculum | -65.655 | 0.4 | 2.145 | 213.311 |
+| n8 | qmix | -70.627 | 0.396 | 2.123 | 205.478 |
+| n8 | slotted_threshold | -372.325 | 0.211 | 0.929 | 0.0 |
+| n8 | threshold | -66.101 | 0.399 | 2.13 | 210.233 |
+| n8 | tuned_threshold | -66.33 | 0.4 | 2.16 | 217.6 |
+
 ## Heuristic sweep to N=64 (descriptive seeds 73001-73030)
 
 No learning involved: how fast fixed rules degrade as the channel gets scarcer.
@@ -171,8 +292,11 @@ No learning involved: how fast fixed rules degrade as the channel gets scarcer.
 | 8 | ippo | 102 | SUCCESS | 13.6 | -81.866 | 0.389 | 180864 |
 | 8 | ippo | 103 | SUCCESS | 13.5 | -81.303 | 0.391 | 148608 |
 | 8 | mappo | 101 | SUCCESS | 8.6 | -82.704 | 0.39 | 167040 |
+| 8 | mappo | 101 | SUCCESS | 4.0 | -82.738 | 0.39 | 99072 |
 | 8 | mappo | 102 | SUCCESS | 8.6 | -82.482 | 0.389 | 180864 |
+| 8 | mappo | 102 | SUCCESS | 3.9 | -80.509 | 0.392 | 112896 |
 | 8 | mappo | 103 | SUCCESS | 6.9 | -81.05 | 0.391 | 167040 |
+| 8 | mappo | 103 | SUCCESS | 3.9 | -81.068 | 0.391 | 99072 |
 | 8 | qmix | 101 | SUCCESS | 25.5 | -92.846 | 0.383 | 54720 |
 | 8 | qmix | 102 | SUCCESS | 25.7 | -90.466 | 0.385 | 54720 |
 | 8 | qmix | 103 | SUCCESS | 25.8 | -85.254 | 0.389 | 54720 |
@@ -180,21 +304,57 @@ No learning involved: how fast fixed rules degrade as the channel gets scarcer.
 | 16 | ippo | 102 | SUCCESS | 20.7 | -932.084 | 0.166 | 180864 |
 | 16 | ippo | 103 | SUCCESS | 20.1 | -785.282 | 0.2 | 167040 |
 | 16 | mappo | 101 | SUCCESS | 10.2 | -1417.931 | 0.027 | 167040 |
+| 16 | mappo | 101 | SUCCESS | 4.9 | -752.572 | 0.22 | 122112 |
+| 16 | mappo | 101 | SUCCESS | 12.0 | -761.293 | 0.214 | 334080 |
 | 16 | mappo | 102 | SUCCESS | 10.3 | -1354.324 | 0.046 | 130176 |
+| 16 | mappo | 102 | SUCCESS | 4.9 | -752.779 | 0.221 | 112896 |
+| 16 | mappo | 102 | SUCCESS | 10.3 | -810.078 | 0.202 | 334080 |
 | 16 | mappo | 103 | SUCCESS | 10.2 | -762.474 | 0.209 | 148608 |
+| 16 | mappo | 103 | SUCCESS | 4.7 | -750.139 | 0.218 | 122112 |
+| 16 | mappo | 103 | SUCCESS | 7.6 | -774.876 | 0.208 | 361728 |
 | 16 | qmix | 101 | SUCCESS | 42.1 | -735.757 | 0.216 | 145440 |
 | 16 | qmix | 102 | SUCCESS | 42.2 | -729.539 | 0.218 | 163584 |
 | 16 | qmix | 103 | SUCCESS | 42.5 | -743.767 | 0.217 | 72864 |
+| 16 | qmix | 104 | SUCCESS | 37.2 | -732.731 | 0.22 | 54720 |
+| 16 | qmix | 105 | SUCCESS | 30.3 | -726.31 | 0.22 | 109152 |
+| 32 | iql | 101 | SUCCESS | 121.9 | -3216.0 | 0.0 | 18432 |
+| 32 | iql | 102 | SUCCESS | 49.1 | -3172.132 | 0.007 | 288 |
+| 32 | iql | 103 | SUCCESS | 51.8 | -3216.0 | 0.0 | 288 |
 | 32 | mappo | 101 | SUCCESS | 29.7 | -3208.413 | 0.001 | 19584 |
+| 32 | mappo | 101 | SUCCESS | 14.1 | -2331.601 | 0.119 | 179712 |
+| 32 | mappo | 101 | SUCCESS | 17.7 | -3216.0 | 0.0 | 39168 |
 | 32 | mappo | 102 | SUCCESS | 29.2 | -3215.735 | 0.0 | 1152 |
+| 32 | mappo | 102 | SUCCESS | 14.1 | -2320.695 | 0.117 | 103680 |
+| 32 | mappo | 102 | SUCCESS | 18.0 | -3057.937 | 0.023 | 361728 |
 | 32 | mappo | 103 | SUCCESS | 29.2 | -3216.0 | 0.0 | 1152 |
+| 32 | mappo | 103 | SUCCESS | 13.9 | -2302.41 | 0.113 | 241920 |
+| 32 | mappo | 103 | SUCCESS | 17.5 | -3216.0 | 0.0 | 2304 |
 | 32 | qmix | 101 | SUCCESS | 73.7 | -2292.564 | 0.11 | 163584 |
+| 32 | qmix | 101 | SUCCESS | 61.5 | -2285.036 | 0.116 | 180288 |
+| 32 | qmix | 101 | SUCCESS | 163.8 | 940.19 | 0.657 | 127296 |
 | 32 | qmix | 102 | SUCCESS | 73.5 | -2351.691 | 0.112 | 145440 |
+| 32 | qmix | 102 | SUCCESS | 61.6 | -2316.402 | 0.115 | 127296 |
+| 32 | qmix | 102 | SUCCESS | 125.1 | 844.838 | 0.646 | 163584 |
 | 32 | qmix | 103 | SUCCESS | 73.6 | -2322.401 | 0.112 | 180288 |
+| 32 | qmix | 103 | SUCCESS | 55.0 | -2391.74 | 0.096 | 54720 |
+| 32 | qmix | 103 | SUCCESS | 162.4 | 824.187 | 0.652 | 163584 |
+| 32 | qmix | 104 | SUCCESS | 60.4 | -2380.437 | 0.112 | 145440 |
+| 32 | qmix | 105 | SUCCESS | 60.3 | -2302.355 | 0.116 | 109152 |
+| 32 | qtran | 101 | SUCCESS | 84.4 | -2350.128 | 0.103 | 54720 |
+| 32 | qtran | 102 | SUCCESS | 84.7 | -2328.959 | 0.102 | 36576 |
+| 32 | qtran | 103 | SUCCESS | 85.8 | -2330.326 | 0.11 | 72864 |
+| 32 | vdn | 101 | SUCCESS | 121.4 | -2321.341 | 0.117 | 91008 |
+| 32 | vdn | 102 | SUCCESS | 121.7 | -2441.413 | 0.102 | 180288 |
+| 32 | vdn | 103 | SUCCESS | 121.6 | -2278.099 | 0.114 | 180288 |
+| 64 | qmix | 101 | SUCCESS | 49.9 | -4767.458 | 0.055 | 180288 |
+| 64 | qmix | 102 | SUCCESS | 48.5 | -5309.098 | 0.034 | 180288 |
+| 64 | qmix | 103 | SUCCESS | 49.0 | -4914.933 | 0.052 | 36576 |
+| 64 | qmix | 104 | SUCCESS | 97.7 | -5079.783 | 0.035 | 180288 |
+| 64 | qmix | 105 | SUCCESS | 97.7 | -4853.982 | 0.06 | 36576 |
 
 ## Limitations declared in advance
 
 - matched 180k-step budget may under-train on-policy MAPPO
 - single scenario and topology
 - three training seeds
-- Simulation only; no hardware. Not yet run: VDN, IQL, IPPO, capacity = N/2 cells.
+- Simulation only; no hardware or real traces. Not yet run: graph or communicating agents.

@@ -150,6 +150,37 @@ def _pass2_section() -> list:
             *([notes.read_text(), ""] if notes.exists() else [])]
 
 
+PASS_NOTES = {
+    3: "Interaction row: QMIX's gain over the threshold at capacity 2 minus its gain at capacity 16 (both N=32). "
+       "The capacity-16 loss shows the N=32 win comes from channel scarcity, not from size alone.",
+    4: "The tuned threshold keeps each sample with probability p after the proxy test; validation picked "
+       "tau 0.5, p 1 at N=4-16, tau 0.8, p 1 at N=32 and tau 0.5, p 0.25 at N=64. QMIX is the 5-seed mean. "
+       "Against this rule QMIX's scaling advantage disappears: its gain over the default rule is largely "
+       "collision avoidance that random backoff also achieves. Curriculum MAPPO no longer collapses at N=32.",
+}
+
+
+def _pass_section(k: int, seeds: str) -> list:
+    """Passes 3 and 4: preregistered comparisons and the policy summary on their final seeds."""
+    final = OUT / f"final_pass{k}"
+    if not (final / "CONSUMPTION_COMPLETE.json").exists():
+        return []
+    plan = json.loads((OUT / f"PREREGISTRATION_PASS{k}.json").read_text())
+    comps = pd.read_csv(final / "paired_comparisons.csv")
+    summary = pd.read_csv(final / "summary.csv")
+    verdict = [f"- **{r.first} vs {r.second} ({r.cell}):** " + ("**win** " if r.win else "not a win ")
+               + f"({r.mean_reward_diff:+.1f}, CI [{r.ci_low:.1f}, {r.ci_high:.1f}], p_holm {r.p_holm:.2g}, "
+               f"{r.first_wins_seeds}/30 seeds)" for r in comps.itertuples()]
+    cols = [c for c in ("cell", "n_agents", "policy", "reward", "recall", "energy", "channel_blocks")
+            if c in summary.columns]
+    return [f"## Pass {k} (final seeds {seeds}, opened once)", "",
+            f"**Question (preregistered {plan['written_utc'][:16]} UTC, before pass-{k} training):** "
+            f"{plan['question']}", "",
+            f"### Preregistered comparisons (Holm over {len(comps)})", "", *verdict, "",
+            PASS_NOTES[k], "", "### All policies (means over 30 final seeds)", "",
+            _table(summary[cols]), ""]
+
+
 def main() -> None:
     plan = json.loads((OUT / "PREREGISTRATION.json").read_text())
     parts = [
@@ -199,6 +230,8 @@ def main() -> None:
         parts += ["## Final evaluation", "", "Not yet run (`deployment/evaluate_scaling.py`).", ""]
 
     parts += _pass2_section()
+    parts += _pass_section(3, "75001-75030")
+    parts += _pass_section(4, "76001-76030")
 
     sweep_path = OUT / "heuristic_sweep" / "summary.csv"
     if sweep_path.exists():
@@ -216,7 +249,7 @@ def main() -> None:
 
     parts += ["## Limitations declared in advance", "",
               *[f"- {item}" for item in plan["known_limitations_declared_in_advance"]],
-              "- Simulation only; no hardware. Not yet run: VDN, IQL, IPPO, capacity = N/2 cells.", ""]
+              "- Simulation only; no hardware or real traces. Not yet run: graph or communicating agents.", ""]
     (OUT / "REPORT.md").write_text("\n".join(parts))
     print(f"wrote {OUT / 'REPORT.md'}", file=sys.stderr)
 

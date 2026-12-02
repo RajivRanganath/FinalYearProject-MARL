@@ -1,0 +1,123 @@
+{
+  "validation_seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+  ],
+  "rule": {
+    "definition": "per agent and step: take the QMIX greedy action; if it is SAMPLE, keep it with probability p, else SLEEP. One uniform draw per agent and step regardless of the action (RNG seeded by the environment seed), so the stream does not depend on observations. Each of the 5 replicas is thinned separately and per-seed results are averaged over replicas.",
+    "grid": {
+      "p": [
+        1.0,
+        0.5,
+        0.25,
+        0.125,
+        0.0625,
+        0.03125
+      ]
+    },
+    "selection": "per N in 16, 32, 64: maximum mean team reward (mean over the 5 replicas) over validation seeds 201-210; ties go to the larger p; written once to pass5_thinning_selection.json before the final seeds are opened. p=1 is plain QMIX."
+  },
+  "by_n": {
+    "16": {
+      "n": 16,
+      "grid": [
+        {
+          "p": 1.0,
+          "validation_reward": -733.6210307670108
+        },
+        {
+          "p": 0.5,
+          "validation_reward": -862.2288295682097
+        },
+        {
+          "p": 0.25,
+          "validation_reward": -1081.213412889333
+        },
+        {
+          "p": 0.125,
+          "validation_reward": -1270.6929837040736
+        },
+        {
+          "p": 0.0625,
+          "validation_reward": -1392.2072732578536
+        },
+        {
+          "p": 0.03125,
+          "validation_reward": -1457.1759928737922
+        }
+      ],
+      "p": 1.0,
+      "validation_reward": -733.6210307670108
+    },
+    "32": {
+      "n": 32,
+      "grid": [
+        {
+          "p": 1.0,
+          "validation_reward": -2329.8898158986494
+        },
+        {
+          "p": 0.5,
+          "validation_reward": -2379.5933881451833
+        },
+        {
+          "p": 0.25,
+          "validation_reward": -2544.7881677845876
+        },
+        {
+          "p": 0.125,
+          "validation_reward": -2762.6352297843487
+        },
+        {
+          "p": 0.0625,
+          "validation_reward": -2953.1633619059985
+        },
+        {
+          "p": 0.03125,
+          "validation_reward": -3072.203253148816
+        }
+      ],
+      "p": 1.0,
+      "validation_reward": -2329.8898158986494
+    },
+    "64": {
+      "n": 64,
+      "grid": [
+        {
+          "p": 1.0,
+          "validation_reward": -4985.206510500401
+        },
+        {
+          "p": 0.5,
+          "validation_reward": -5008.068284832083
+        },
+        {
+          "p": 0.25,
+          "validation_reward": -5105.181900514616
+        },
+        {
+          "p": 0.125,
+          "validation_reward": -5254.24199063775
+        },
+        {
+          "p": 0.0625,
+          "validation_reward": -5416.409796086581
+        },
+        {
+          "p": 0.03125,
+          "validation_reward": -5563.088221717538
+        }
+      ],
+      "p": 1.0,
+      "validation_reward": -4985.206510500401
+    }
+  }
+}

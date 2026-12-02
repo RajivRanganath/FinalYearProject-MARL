@@ -160,6 +160,8 @@ venv/bin/python deployment/build_scaling_report.py
 
 Every plan was written before its training: [pass 1](results/scaling/PREREGISTRATION.json), [pass 2](results/scaling/PREREGISTRATION_PASS2.json), [pass 3](results/scaling/PREREGISTRATION_PASS3.json) and [pass 4](results/scaling/PREREGISTRATION_PASS4.json). Checkpoints, the hybrid margin and the tuned threshold are selected on validation seeds `201`--`210`. Final seeds `72001`--`72030`, `74001`--`74030`, `75001`--`75030` and `76001`--`76030` are consumed; the final-split commands are omitted here to prevent accidental reuse. `--channel-capacity` and `--variant mf|tuned|curriculum` (with `--init-agent`) select the pass-3/4 settings; `MARL_USE_CUDA=1` trains on the GPU. Not yet run: graph or communicating agents, real sensor traces, hardware.
 
+Pass 5 (random thinning on frozen QMIX) stopped at validation: the selection chose p = 1 (no thinning) at N = 16, 32 and 64, so its final evaluation was not run and seeds `77001`--`77030` remain unopened ([outcome](results/scaling/PASS5_OUTCOME.md)).
+
 ## Source drift and what the corrected low-LR experiment now requires
 
 Two repairs postdate every artifact in this repository: the sample-feasibility rule in `environment/single_agent_env.py` and the resumed-learner target-mixer and learning-rate handling in `training/epymarl/src/learners/q_learner.py`. Both are retained. Their scope, evidence, and measured effect are recorded in [results/environment_drift.json](results/environment_drift.json), and the impact measurement is reproducible:

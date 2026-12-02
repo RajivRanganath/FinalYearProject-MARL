@@ -1,0 +1,55 @@
+{
+  "study": "Phase 2 scaling study, pass 5",
+  "written_utc": "2026-12-02T10:55:11.356185+00:00",
+  "written_before": "any pass-5 thinning selection or use of final seeds 77001-77030; no new training",
+  "question": "Pass 4 found that a per-N tuned threshold matches QMIX at N=32 and beats it at N=64 by keeping each would-be sample with probability p (random backoff). QMIX's greedy policy is deterministic, so agents with similar observations cannot break symmetry. Does adding the same random thinning to the frozen QMIX policies let QMIX beat the tuned threshold at N=16, 32 and 64?",
+  "environment": "coordinated regime, volatile scenario, fixed 2-packet channel, ring topology, reward and physics unchanged (environment/scaled_env.py as fingerprinted in the lock)",
+  "models": "frozen pass-4 QMIX ONNX policies, training seeds 101-105, at n16, n32 and n64 (neighbour signal masked as in passes 3-4); no retraining",
+  "qmix_thinned": {
+    "definition": "per agent and step: take the QMIX greedy action; if it is SAMPLE, keep it with probability p, else SLEEP. One uniform draw per agent and step regardless of the action (RNG seeded by the environment seed), so the stream does not depend on observations. Each of the 5 replicas is thinned separately and per-seed results are averaged over replicas.",
+    "grid": {
+      "p": [
+        1.0,
+        0.5,
+        0.25,
+        0.125,
+        0.0625,
+        0.03125
+      ]
+    },
+    "selection": "per N in 16, 32, 64: maximum mean team reward (mean over the 5 replicas) over validation seeds 201-210; ties go to the larger p; written once to pass5_thinning_selection.json before the final seeds are opened. p=1 is plain QMIX."
+  },
+  "tuned_threshold": "unchanged pass-4 rule and settings, read from pass4_threshold_selection.json (no re-tuning)",
+  "final_seeds": "77001-77030, opened once under FinalSplitLock",
+  "primary_comparisons": [
+    {
+      "cell": "n16",
+      "first": "qmix_thinned",
+      "second": "tuned_threshold"
+    },
+    {
+      "cell": "n32",
+      "first": "qmix_thinned",
+      "second": "tuned_threshold"
+    },
+    {
+      "cell": "n64",
+      "first": "qmix_thinned",
+      "second": "tuned_threshold"
+    },
+    {
+      "cell": "n64",
+      "first": "qmix_thinned",
+      "second": "qmix"
+    }
+  ],
+  "decision_rule": "paired t-test on per-seed team-reward differences; win iff 95% CI lower bound > 0 and Holm-adjusted p <= 0.05, Holm over the 4 comparisons",
+  "descriptive_only": "threshold (default rule), qmix (unthinned) at n16 and n32, and all secondary metrics (recall, energy, AoI, redundancy, channel blocks)",
+  "known_limitations_declared_in_advance": [
+    "Simulation only; no real traces or hardware.",
+    "Thinning is applied after training: QMIX never trained with it, so this tests a deployment-time fix, not a learned randomised policy.",
+    "The tuned threshold searched 30 settings (tau x p); thinning searches 6 values of p on top of QMIX. Both use validation seeds 201-210, which QMIX also used for checkpoint selection.",
+    "Because p=1 is in the grid, qmix_thinned cannot be worse than qmix on the validation seeds; the n64 qmix_thinned vs qmix comparison tests whether that carries to the final seeds.",
+    "Graph/communication agents are not included."
+  ]
+}
